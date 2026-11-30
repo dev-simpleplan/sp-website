@@ -87,9 +87,8 @@
 }
 
 .blog-card-excerpt {
-  font-family: var(--font-aspekta), Arial, sans-serif;
-  font-size: 18px;
-  line-height: 150%;
+  font-size: 12px;
+  line-height: 130%;
   color: #6a6a6a;
   margin: 0;
   display: -webkit-box;

@@ -669,6 +669,7 @@ section.we-are-proud-section {
 .other-service-card {
     display: flex;
     flex-direction: column;
+    cursor: none;
 }
 
 .other-service-img {

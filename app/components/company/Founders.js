@@ -17,7 +17,7 @@ export default function Founders({ id, data }) {
   useStickyHorizontalTrack(sectionRef, trackRef, [founders.length]);
 
   return (
-    <section ref={sectionRef} className="founders-section" id={id}>
+    <section ref={sectionRef} className="founders-section" id={id} data-sticky-section>
       <div className="founders-section-sticky">
         <div className="container">
           <div className="heading gap-left">
