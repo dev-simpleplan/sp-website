@@ -1,98 +1,77 @@
+// Every piece of text is its own Strapi field and only renders when it has
+// a value. The colors come from Strapi too; when empty the CSS default /
+// project theme applies.
+const text = (value) => (typeof value === "string" ? value.trim() : "");
+const color = (value) => (value ? { color: value } : undefined);
+
 export default function C10({ data }) {
-  if (!data?.description?.length) return null;
+  const top = text(data?.top_text);
+  const heading = text(data?.heading);
+  const bottom = text(data?.bottom_text);
+  const description = text(data?.description);
 
-  const description = data.description;
+  if (!top && !heading && !bottom && !description) return null;
 
-  const getText = (item) =>
-    item?.children?.map((child) => child.text).join("");
-
-  const headingIndex = description.findIndex(
-    (item) => item.type === "heading" && item.level === 3
-  );
-
-  const subTextIndex = description.findIndex(
-    (item) => item.type === "heading" && item.level === 5
-  );
-
-  const heading = description[headingIndex];
-  const subText = description[subTextIndex];
-
-  const paragraphs = description.filter(
-    (item) => item.type === "paragraph" && getText(item)
-  );
-  const paragraph = paragraphs[0];
-
-  const isTopSubText =
-    subTextIndex !== -1 &&
-    headingIndex !== -1 &&
-    subTextIndex < headingIndex;
-
-  const isBottomSubText =
-    subTextIndex !== -1 &&
-    headingIndex !== -1 &&
-    subTextIndex > headingIndex;
-
-  // Short label (h5) followed by a paragraph, with no h3 heading
-  const isLabelOnly =
-    subTextIndex !== -1 && headingIndex === -1 && !!paragraph;
+  const paragraphs = description
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
 
   return (
-    <section className={`work-c10 ${data?.colour_code_bg ? "fill-bg" : ""}`}
+    <section
+      className={`work-c10 ${data?.colour_code_bg ? "fill-bg" : ""}`}
       style={{
-        backgroundColor:
-          data?.colour_code_bg || "var(--theme-bg)",
+        backgroundColor: data?.colour_code_bg || "var(--theme-bg)",
       }}
     >
       <div className="work-c10__content not-full-width">
 
-        {/* Top Sub Text */}
-        {isTopSubText && (
-          <div className="work-c10__sub-text work-c10__sub-text--top theme-title-color">
-            {getText(subText)}
+        {top && (
+          <div
+            className="work-c10__sub-text work-c10__sub-text--top theme-title-color"
+            style={color(data.top_text_color)}
+          >
+            {top}
           </div>
         )}
 
-        {/* Label + paragraph only (no main heading) */}
-        {isLabelOnly && (
-          <div className="work-c10__sub-text work-c10__sub-text--label theme-title-color">
-            {getText(subText)}
-          </div>
-        )}
-
-        {/* Quote Icon */}
-        {heading && isBottomSubText && (
+        {data?.Quete_color && (
           <div className="work-c10__quote-icon">
-            <svg width="38" height="28" viewBox="0 0 38 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M38 28H21V12.7L29.964 0H35.41L30.078 12H38V28ZM17 28H0V12.7L8.964 0H14.41L9.078 12H17V28Z"/>
+            <svg
+              width="38"
+              height="28"
+              viewBox="0 0 38 28"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              style={{ fill: data.Quete_color }}
+            >
+              <path d="M38 28H21V12.7L29.964 0H35.41L30.078 12H38V28ZM17 28H0V12.7L8.964 0H14.41L9.078 12H17V28Z"/>
             </svg>
-
           </div>
         )}
 
-        {/* Main Heading */}
         {heading && (
-          <h2 className="work-c10__heading">
-            {getText(heading)}
+          <h2 className="work-c10__heading" style={color(data.heading_color)}>
+            {heading}
           </h2>
         )}
 
-        {/* Bottom Sub Text */}
-        {isBottomSubText && (
-          <div className="work-c10__sub-text work-c10__sub-text--bottom theme-title-color">
-            {getText(subText)}
+        {bottom && (
+          <div
+            className="work-c10__sub-text work-c10__sub-text--bottom theme-title-color"
+            style={color(data.bottom_text_color)}
+          >
+            {bottom}
           </div>
         )}
 
-        {/* Paragraph */}
-        {!isBottomSubText && heading && paragraphs.map((item, i) => (
-          <p key={i} className="work-c10__paragraph narrow_paragraph theme-color-para">
-            {getText(item)}
-          </p>
-        ))}
-        {/* Paragraph */}
-        {!isBottomSubText && !isTopSubText && !heading && paragraphs.map((item, i) => (
-          <p key={i} className="work-c10__paragraph wide_paragraph theme-color-para fill-bg-para-color">
-            {getText(item)}
+        {paragraphs.map((line, i) => (
+          <p
+            key={i}
+            className="work-c10__paragraph theme-color-para fill-bg-para-color"
+            style={color(data.description_color)}
+          >
+            {line}
           </p>
         ))}
 

@@ -1,4 +1,5 @@
 // app/api/work-inner/route.js
+import { STRAPI_BASE_URL, WORK_INNER_POPULATE_QUERY } from "../../lib/work";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -10,7 +11,7 @@ export async function GET(request) {
 
   try {
     const res = await fetch(
-      `http://72.61.235.119:1337/api/works/${id}?populate[work_inner][populate]=*&populate[own_story][populate]=*&populate[pre_footer][populate]=*`,
+      `${STRAPI_BASE_URL}/api/works/${id}?${WORK_INNER_POPULATE_QUERY}`,
       {
         headers: {
           Authorization: `Bearer ${process.env.STRAPI_TOKEN}`,

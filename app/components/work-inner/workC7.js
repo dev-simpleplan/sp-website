@@ -77,7 +77,7 @@ export default function C7({ data }) {
 
   return (
     <section
-      className={`work-c7 ${data?.colour_code_bg ? "fill-bg" : ""}`}
+      className={`work-c7 ${data?.colour_code_bg ? "fill-bg" : ""} ${data?.image_on_left === true ? "work-c7--image-left" : ""}`}
       style={{
         backgroundColor: data?.colour_code_bg,
       }}
