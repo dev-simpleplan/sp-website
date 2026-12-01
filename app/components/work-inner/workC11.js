@@ -18,7 +18,7 @@ export default function C11({ data }) {
 
   return (
     <section
-      className="work-c11"
+      className={`work-c11 ${data?.big_image_in_right === true ? "work-c11--big-right" : ""}`}
     >
       <div className="work-c11__grid not-full-width">
 

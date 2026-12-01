@@ -69,14 +69,6 @@
 #jurassic-fruit .work-c7__block-content .is-bold {
   color: #ffffff;
 }
-#jurassic-fruit .work-c7 + .work-c7 .work-c7__content,
-#aunty-cherish .work-c7 + .work-c7 .work-c7__content {
-  order: 2;
-}
-#jurassic-fruit .work-c7 + .work-c7 .work-c7__image,
-#aunty-cherish .work-c7 + .work-c7 .work-c7__image {
-  order: 1;
-}
 #jurassic-fruit .fill-bg .fill-bg-title-color,
 #jurassic-fruit .fill-bg .fill-bg-title-color h2 {
   color: #CBC69E;
@@ -246,17 +238,6 @@
 
 
 
-@media screen and (min-width: 768px) {
-  #jurassic-fruit .work-c7:has(+ .work-c7) .work-c7__image{
-    position: absolute;
-    top: 50%;
-    right: 0;
-    transform: translateY(-50%);
-    width: calc(40.28% - 35px);
-    max-width: none;
-    margin: 0;
-  }
-}
 
 
 
@@ -336,6 +317,21 @@ picture{
     gap: 16px;
 }
 
+.work-c3__item{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.work-c3__text{
+    font: 600 14px var(--font-aspekta);
+    line-height: 150%;
+    letter-spacing: 2px;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--c3-text-color, var(--theme-title));
+}
+
 
 /* ------ C4 - Component ------ */
 .work-c4{
@@ -347,6 +343,92 @@ picture{
     gap: 16px;
 }
 
+.work-c4__card{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    aspect-ratio: 376 / 476;
+    min-width: 0;
+    padding: 28px 28px 56px;
+    box-sizing: border-box;
+    color: var(--theme-title);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.work-c4__card-title,
+.work-c4__card-text{
+    color: inherit;
+}
+
+.work-c4__card-title{
+    overflow-wrap: anywhere;
+    font: 300 38px var(--newsreader);
+    font-style: italic;
+    line-height: 110%;
+    letter-spacing: -4%;
+}
+
+.work-c4__card-text{
+    font: 400 16px var(--font-aspekta);
+    line-height: 150%;
+}
+
+
+/* ------ C6 - Component (infinite image slider) ------ */
+.work-c6{
+    width: 100%;
+    padding: 100px 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.work-c6__viewport{
+    width: 100%;
+    overflow: hidden;
+}
+
+.work-c6__track{
+    display: flex;
+    width: max-content;
+    animation: work-c6-marquee 40s linear infinite;
+}
+
+.work-c6__track:hover{
+    animation-play-state: paused;
+}
+
+.work-c6__track--mobile{
+    display: none;
+}
+
+.work-c6__item{
+    flex-shrink: 0;
+    width: 357px;
+    aspect-ratio: 357 / 384;
+    margin-right: 10px;
+}
+
+.work-c6__image{
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+}
+
+@keyframes work-c6-marquee {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .work-c6__track{
+        animation: none;
+    }
+}
 
 /* ------ C5 - Component ------ */
 .work-c5 {
@@ -384,6 +466,14 @@ picture{
   align-items: center;
   gap: 70px;
   box-sizing: border-box;
+}
+
+/* image_on_left = true: image on the left, content on the right (desktop).
+   On mobile the columns stack, so the DOM order (content, image) applies. */
+@media screen and (min-width: 768px) {
+  .work-c7--image-left .work-c7__image {
+    order: -1;
+  }
 }
 
 .work-c7__content {
@@ -675,13 +765,13 @@ picture{
     color: #535353;
 }
 
-.work-c10__paragraph.narrow_paragraph{
-    max-width: 57ch;
-    margin: 0 auto;
-}
-.work-c10__paragraph.wide_paragraph{
+.work-c10__paragraph{
     max-width: 84ch;
     margin: 0 auto;
+}
+/* paragraph under a heading stays narrower */
+.work-c10__heading ~ .work-c10__paragraph{
+    max-width: 57ch;
 }
 
 /* Multiple paragraphs: tighter spacing than the section gap */
@@ -690,12 +780,13 @@ picture{
 } */
 
 /* Label + paragraph layout (no main heading) */
-.work-c10__sub-text--label{
+/* Label + paragraph layout (no heading): smaller top text */
+.work-c10__content:not(:has(.work-c10__heading)) .work-c10__sub-text--top{
     font-size: 16px;
     letter-spacing: 1px;
 }
-.work-c10.fill-bg .work-c10__sub-text--label,
-.work-c10.fill-bg .work-c10__sub-text--label ~ .work-c10__paragraph{
+.work-c10.fill-bg .work-c10__content:not(:has(.work-c10__heading)) .work-c10__sub-text--top,
+.work-c10.fill-bg .work-c10__content:not(:has(.work-c10__heading)) .work-c10__sub-text--top ~ .work-c10__paragraph{
     color: #fff;
 }
 
@@ -713,6 +804,20 @@ picture{
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 5px;
+}
+
+/* big_image_in_right = true: big image on the right, small images on the
+   left (desktop). Mobile stacks in the DOM order as before. */
+@media screen and (min-width: 768px) {
+  .work-c11--big-right .work-c11__grid {
+    grid-template-columns: 1fr 2fr;
+  }
+  .work-c11--big-right .work-c11__left {
+    order: 2;
+  }
+  .work-c11--big-right .work-c11__right {
+    order: 1;
+  }
 }
 
 .work-c11__left {
@@ -1024,6 +1129,26 @@ picture{
 /* -------- RESPONSIVE ------ */
 
 @media screen and (max-width: 1024px) {
+  .work-c6{
+    padding: 70px 0;
+  }
+  .work-c6__item{
+    width: 280px;
+  }
+  .three-col-img{
+    align-items: stretch;
+  }
+  .work-c4__card{
+    aspect-ratio: auto;
+    min-height: 300px;
+    padding: 20px 20px 36px;
+  }
+  .work-c4__card-title{
+    font-size: 28px;
+  }
+  .work-c4__card-text{
+    font-size: 14px;
+  }
   .not-full-width{
     max-width: 100%;
     padding-left: 20px;
@@ -1058,6 +1183,19 @@ picture{
 }
 
 @media screen and (max-width: 767px) {
+  .work-c6{
+    padding: 50px 0;
+  }
+  .work-c6__track--desktop{
+    display: none;
+  }
+  .work-c6__track--mobile{
+    display: flex;
+  }
+  .work-c6__item{
+    width: 200px;
+    margin-right: 8px;
+  }
   .work-inner-in{
     padding: 75px 0px 100px;
     background: var(--theme-bg);
@@ -1087,6 +1225,15 @@ picture{
     display: flex;
     overflow-x: scroll;
   }
+  .work-c4__card{
+    flex: 0 0 80%;
+    aspect-ratio: auto;
+    min-height: 340px;
+    padding: 20px 20px 36px;
+  }
+  .work-c4__card-title{
+    font-size: 30px;
+  }
 
 
   .work-c7__container{
@@ -1098,9 +1245,6 @@ picture{
   }
   .work-c7__intro p{
     font-size: 16px;
-  }
-  #jurassic-fruit .work-c7 .work-c7__image{
-    display: none;
   }
 
 

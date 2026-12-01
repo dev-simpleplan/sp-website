@@ -1,8 +1,21 @@
 // lib/works.js
 export const STRAPI_BASE_URL = "http://72.61.235.119:1337";
 
-export const WORK_INNER_POPULATE_QUERY =
-  "populate[work_inner][populate]=*&populate[own_story][populate]=*&populate[pre_footer][populate]=*";
+// work_inner is a dynamic zone, so nested components (C4's `boxes`) can only
+// be populated per component type with `on`. Every other component keeps
+// the old one-level populate=*.
+const WORK_INNER_COMPONENTS = [
+  "c1", "c2", "c3", "c6", "c7", "c8", "c10", "c11", "c13", "c14",
+];
+
+export const WORK_INNER_POPULATE_QUERY = [
+  ...WORK_INNER_COMPONENTS.map(
+    (c) => `populate[work_inner][on][shared.${c}][populate]=*`
+  ),
+  "populate[work_inner][on][shared.c4][populate][boxes][populate]=*",
+  "populate[own_story][populate]=*",
+  "populate[pre_footer][populate]=*",
+].join("&");
 
 // Fetches slug + title for every published Work — used by
 // generateStaticParams() (to know which pages to build) and
