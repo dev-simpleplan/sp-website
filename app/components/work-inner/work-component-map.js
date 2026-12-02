@@ -9,6 +9,7 @@ import C10Quote from "./workC10";
 import C11ImageGrid from "./workC11";
 import C13LeftAlignedpara from "./workC13";
 import C14InfoGrid from "./workc14";
+import C16TitleImageText from "./workC16";
 
 const workComponentMap = {
   "shared.c1": C1FullImage,
@@ -22,6 +23,7 @@ const workComponentMap = {
   "shared.c11": C11ImageGrid,
   "shared.c13": C13LeftAlignedpara,
   "shared.c14": C14InfoGrid,
+  "shared.c16": C16TitleImageText,
 };
 
 export default workComponentMap;

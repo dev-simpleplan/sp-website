@@ -28,7 +28,7 @@ export default function C10({ data }) {
 
         {top && (
           <div
-            className="work-c10__sub-text work-c10__sub-text--top theme-title-color"
+            className="work-c10__sub-text work-c10__sub-text--top"
             style={color(data.top_text_color)}
           >
             {top}
@@ -58,7 +58,7 @@ export default function C10({ data }) {
 
         {bottom && (
           <div
-            className="work-c10__sub-text work-c10__sub-text--bottom theme-title-color"
+            className="work-c10__sub-text work-c10__sub-text--bottom"
             style={color(data.bottom_text_color)}
           >
             {bottom}
@@ -68,7 +68,7 @@ export default function C10({ data }) {
         {paragraphs.map((line, i) => (
           <p
             key={i}
-            className="work-c10__paragraph theme-color-para fill-bg-para-color"
+            className="work-c10__paragraph theme-color-para"
             style={color(data.description_color)}
           >
             {line}

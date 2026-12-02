@@ -12,6 +12,10 @@ export default function C7({ data }) {
     title_vector,
   } = data;
 
+  // Colors come from Strapi; when empty the theme colors apply (CSS).
+  const titleStyle = data?.title_color ? { color: data.title_color } : undefined;
+  const textStyle = data?.description_color ? { color: data.description_color } : undefined;
+
   const getText = (children = []) =>
     children.map((child) => child.text || "").join("");
 
@@ -86,7 +90,7 @@ export default function C7({ data }) {
         <div className="work-c7__content">
           <div className="work-c7_top-head">
             {title && (
-              <h2 className="work-c7__title theme-color-title fill-bg-title-color">
+              <h2 className="work-c7__title theme-color-title" style={titleStyle}>
                 {title}
               </h2>
             )}
@@ -96,7 +100,8 @@ export default function C7({ data }) {
                 {intro.map((item, index) => (
                   <p
                     key={index}
-                    className="theme-color-para fill-bg-para-color"
+                    className="theme-color-para"
+                    style={textStyle}
                   >
                     {renderText(item)}
                   </p>
@@ -111,7 +116,7 @@ export default function C7({ data }) {
               {blocks.map((block, index) => (
                 <div className="work-c7__block" key={index}>
                   {/* Block Title */}
-                  <h3 className="work-c7__block-title">
+                  <h3 className="work-c7__block-title" style={textStyle}>
                     {title_vector && (
                       <img
                         src={getImageUrl(title_vector)}
@@ -128,7 +133,7 @@ export default function C7({ data }) {
                   <div className="work-c7__block-content">
                     {block.paragraphs.map(
                       (paragraph, paragraphIndex) => (
-                        <p key={paragraphIndex}>
+                        <p key={paragraphIndex} style={textStyle}>
                           {renderText(paragraph)}
                         </p>
                       )

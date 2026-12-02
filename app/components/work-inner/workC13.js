@@ -21,7 +21,10 @@ export default function C13({ data }) {
     >
       <div className="work-c13__description theme-color-para not-full-width">
         {paragraphs.map((block, index) => (
-          <p key={index} className="fill-bg-para-color">
+          <p
+            key={index}
+            style={data?.colour_code_text ? { color: data.colour_code_text } : undefined}
+          >
             {block.children?.map((child, childIndex) => (
               <span key={childIndex}>
                 {child.text}
