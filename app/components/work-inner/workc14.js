@@ -12,6 +12,10 @@ export default function C14({ id, data }) {
 
   const isGutly = id === "gutly";
 
+  // Colors come from Strapi; when empty the theme colors apply (CSS).
+  const titleStyle = data?.title_color ? { color: data.title_color } : undefined;
+  const textStyle = data?.text_color ? { color: data.text_color } : undefined;
+
   const getText = (item) =>
     item?.children?.map((child) => child?.text || "").join("");
 
@@ -165,7 +169,8 @@ export default function C14({ id, data }) {
                   if (child.italic) {
                     return (
                       <span
-                        className="work-c14__stats-value fill-bg-title-color"
+                        className="work-c14__stats-value"
+                        style={textStyle}
                         key={childIndex}
                       >
                         {text}
@@ -176,7 +181,8 @@ export default function C14({ id, data }) {
                   if (child.bold) {
                     return (
                       <span
-                        className="work-c14__stats-unit fill-bg-title-color"
+                        className="work-c14__stats-unit"
+                        style={textStyle}
                         key={childIndex}
                       >
                         {text}
@@ -197,7 +203,7 @@ export default function C14({ id, data }) {
 
             {/* Stats Description */}
             {stat.description && (
-              <p className="work-c14__stats-description theme-color-para fill-bg-para-color">
+              <p className="work-c14__stats-description theme-color-para" style={textStyle}>
                 {getText(stat.description)}
               </p>
             )}
@@ -250,7 +256,7 @@ export default function C14({ id, data }) {
             >
               {/* Column Heading */}
               {heading && (
-                <h5 className="work-c14__heading fill-bg-para-color">
+                <h5 className="work-c14__heading" style={titleStyle}>
                   {getText(heading)}
                 </h5>
               )}
@@ -277,7 +283,8 @@ export default function C14({ id, data }) {
                         return (
                           <p
                             key={paragraphIndex}
-                            className="theme-color-para fill-bg-title-color"
+                            className="theme-color-para"
+                            style={textStyle}
                           >
                             {renderInlineContent(
                               paragraph

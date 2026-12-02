@@ -3,6 +3,14 @@ export default function C8TextCol({ id, data }) {
   const isGutly = id === "gutly";
   const { title, description = [] } = data;
 
+  // Colors come from Strapi; when empty the theme colors apply (CSS).
+  const titleStyle = data?.title_color ? { color: data.title_color } : undefined;
+  const textStyle = data?.description_color ? { color: data.description_color } : undefined;
+  // On a section with a background color the whole stats block (value and
+  // unit) follows the title color / theme title color.
+  const hasBg = !!data?.colour_code_bg;
+  const unitStyle = hasBg ? titleStyle : textStyle;
+
   /*
    * Get plain text from a block
    */
@@ -204,8 +212,8 @@ export default function C8TextCol({ id, data }) {
         ---------------------------------- */}
 
         {title && (
-          <div className="work-c8__title work-component-title theme-color-title fill-bg-title-color">
-            <h2>{title}</h2>
+          <div className="work-c8__title work-component-title theme-color-title">
+            <h2 style={titleStyle}>{title}</h2>
           </div>
         )}
 
@@ -243,14 +251,14 @@ export default function C8TextCol({ id, data }) {
 
                     {/* Heading */}
                     {hasHeading && (
-                      <h3 className="work-c8__info-title theme-color-title fill-bg-title-color">
+                      <h3 className="work-c8__info-title theme-color-para" style={textStyle}>
                         {getText(block.heading)}
                       </h3>
                     )}
 
                     {/* Paragraph */}
                     {hasParagraph && (
-                      <p className="work-c8__info-description theme-color-para fill-bg-para-color">
+                      <p className="work-c8__info-description theme-color-para" style={textStyle}>
                         {renderText(block.paragraph)}
                       </p>
                     )}
@@ -288,7 +296,8 @@ export default function C8TextCol({ id, data }) {
                         if (child.italic) {
                           return (
                             <span
-                              className="work-c8__stats-value fill-bg-title-color"
+                              className="work-c8__stats-value"
+                              style={titleStyle}
                               key={childIndex}
                             >
                               {text}
@@ -300,7 +309,8 @@ export default function C8TextCol({ id, data }) {
                         if (child.bold) {
                           return (
                             <span
-                              className="work-c8__stats-unit fill-bg-title-color"
+                              className="work-c8__stats-unit"
+                              style={unitStyle}
                               key={childIndex}
                             >
                               {text}
@@ -321,7 +331,7 @@ export default function C8TextCol({ id, data }) {
                   {/* Stats Description */}
                   {stat.description &&
                     hasText(stat.description) && (
-                      <p className="work-c8__stats-description theme-color-para fill-bg-para-color">
+                      <p className="work-c8__stats-description theme-color-para" style={textStyle}>
                         {renderText(stat.description)}
                       </p>
                     )}
