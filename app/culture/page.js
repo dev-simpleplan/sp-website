@@ -1,4 +1,5 @@
 "use client";
+import Loader from "../components/Loader";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import Wayfinding from "../components/Wayfinding";
@@ -120,19 +121,7 @@ export default function Culture(){
 
       {/* API-dependent sections — show loader until data arrives */}
       {loading && (
-        <div className="loading">
-          <div className="loadingIn">
-            <div className="loadingText">
-              <span data-text="L">L</span>
-              <span data-text="O">O</span>
-              <span data-text="A">A</span>
-              <span data-text="D">D</span>
-              <span data-text="I">I</span>
-              <span data-text="N">N</span>
-              <span data-text="G">G</span>
-            </div>
-          </div>
-        </div>
+        <Loader />
       )}
 
       {/* {error && <div>Error: {error.message}</div>} */}

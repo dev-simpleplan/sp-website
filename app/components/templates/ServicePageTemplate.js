@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "../Loader";
 import { useEffect, useState } from "react";
 import { styles } from "../ServiceInner/ServiceInner.css";
 
@@ -32,11 +33,28 @@ export default function ServicePageTemplate({ slug }) {
       setError(null);
 
       try {
-        const response = await fetch(`/api/service/${encodeURIComponent(slug)}`, {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        const payload = await response.json().catch(() => null);
+        let response;
+        let payload;
+        // Network failure / gateway errors: keep retrying so the loader stays up.
+        for (let attempt = 1; ; attempt++) {
+          try {
+            response = await fetch(`/api/service/${encodeURIComponent(slug)}`, {
+              cache: "no-store",
+              signal: controller.signal,
+            });
+            if (![502, 503, 504].includes(response.status)) break;
+          } catch (networkError) {
+            if (networkError.name === "AbortError") throw networkError;
+          }
+          if (typeof navigator !== "undefined" && !navigator.onLine) {
+            await new Promise((resolve) =>
+              window.addEventListener("online", resolve, { once: true })
+            );
+          }
+          await new Promise((resolve) => setTimeout(resolve, Math.min(500 * attempt, 3000)));
+          if (controller.signal.aborted) return;
+        }
+        payload = await response.json().catch(() => null);
 
         if (!response.ok) {
           throw new Error(payload?.error || "Failed to fetch service content.");
@@ -102,19 +120,7 @@ export default function ServicePageTemplate({ slug }) {
 
   if (loading) {
     return (
-      <div className="loading">
-        <div className="loadingIn">
-          <div className="loadingText">
-            <span data-text="L">L</span>
-            <span data-text="O">O</span>
-            <span data-text="A">A</span>
-            <span data-text="D">D</span>
-            <span data-text="I">I</span>
-            <span data-text="N">N</span>
-            <span data-text="G">G</span>
-          </div>
-        </div>
-      </div>
+      <Loader />
     );
   }
 
