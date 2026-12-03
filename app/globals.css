@@ -607,3 +607,14 @@ body.hide-side-rails .side-rail {
 section.open-position .op-list.gap-left {
   padding-right: 100px;
 }
+.loadingVideo {
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  display: block;
+}
+
+.loadingFade {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
