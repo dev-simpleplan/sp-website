@@ -40,15 +40,8 @@ export default function RootLayout({ children }) {
     <html
       lang="en"
       className={`${aspekta.variable} ${newsreader.variable}`}
-      suppressHydrationWarning
     >
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{if(sessionStorage.getItem('sp_loader_seen'))document.documentElement.classList.add('sp-loader-seen')}catch(e){}",
-          }}
-        />
         <link rel="shortcut icon" href="../public/images/favicon20.png" type="image/x-icon" />
       </head>
       <body suppressHydrationWarning>

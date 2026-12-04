@@ -4,23 +4,23 @@ import { useEffect, useRef, useState } from "react";
 import "../lib/axiosRetry";
 import { getLoaderState, subscribeLoader } from "./loaderStore";
 
-// ONE loader: the intro clip, shown once per visit (browser session) on the
-// first page load.
+// ONE loader: the intro clip, on EVERY page load (and when a client-side
+// navigation lands on a page that fetches data) - like simpleplanmedia.com,
+// where a quick loader runs on each page and speeds up once content is ready.
 //
 // The clip (3.03s) has two parts:
 //   0.0s -> LOAD_END_S  "loading… 0% -> 100%"
-//   LOAD_END_S -> end   "simpleplan" zoom-in outro (plays only at the very end)
+//   LOAD_END_S -> end   "simpleplan" zoom-in outro
 // The 0-100% part is synced with how loaded the site really is:
-//   - never faster than the clip's natural pace (1x)
-//   - while data/network is still pending it crawls and parks at ~90-97%
-//   - the moment everything is ready it runs up to 100%, then the outro plays
-//     at normal speed and the overlay fades out.
-//
-// Later page loads / navigations get nothing at all (no video, no cover).
-const SEEN_KEY = "sp_loader_seen";
+//   - fast site: runs at ~1.7x (LOAD_MIN_MS) instead of the clip's 1x
+//   - slow site/network: crawls and parks at ~90-97% until data is in
+//   - the moment everything is ready it speeds up to 100%, the outro plays
+//     (OUTRO_RATE x) and the overlay fades out.
 const SRC = "/videos/loader.mp4";
 const LOAD_END_S = 2.0; // clip time at which "loading…" reads 100%
-const FADE_MS = 400;
+const LOAD_MIN_MS = 1200; // fastest the 0-100% part may take
+const OUTRO_RATE = 1.6; // speed of the zoom-in outro
+const FADE_MS = 300;
 
 const HOLD = 0.9; // share of the 0-100% part reachable while not ready
 const TAIL = 0.07; // extra slow crawl while waiting (asymptotic) -> ~97%
@@ -39,23 +39,10 @@ export default function LoaderHost() {
   const startRef = useRef(0);
   const failedRef = useRef(false);
   const timerRef = useRef(null);
-  const seenRef = useRef(false);
 
   useEffect(() => {
     startRef.current = performance.now();
     wantedRef.current = getLoaderState().wanted;
-
-    try {
-      seenRef.current = !!sessionStorage.getItem(SEEN_KEY);
-    } catch {}
-
-    if (seenRef.current) {
-      // Not the first page of this visit: the intro already played. (CSS has
-      // already hidden the server-rendered overlay from first paint.)
-      visibleRef.current = false;
-      setVisible(false);
-      return;
-    }
 
     const onLoad = () => {
       loadedRef.current = true;
@@ -65,6 +52,17 @@ export default function LoaderHost() {
 
     const unsub = subscribeLoader(({ wanted }) => {
       wantedRef.current = wanted;
+      // Client-side navigation to a page that fetches data: run the loader again.
+      if (wanted && (!visibleRef.current || fadingRef.current)) {
+        clearTimeout(timerRef.current);
+        fadingRef.current = false;
+        visibleRef.current = true;
+        failedRef.current = false;
+        startRef.current = performance.now();
+        setFading(false);
+        setVisible(true);
+        setSession((n) => n + 1);
+      }
     });
 
     return () => {
@@ -82,11 +80,7 @@ export default function LoaderHost() {
       if (fadingRef.current) return;
       fadingRef.current = true;
       setFading(true);
-      try {
-        sessionStorage.setItem(SEEN_KEY, "1");
-      } catch {}
       timerRef.current = setTimeout(() => {
-        seenRef.current = true;
         visibleRef.current = false;
         fadingRef.current = false;
         setVisible(false);
@@ -103,7 +97,7 @@ export default function LoaderHost() {
     let lastDesired = 0;
     let positioned = false;
     let outroStart = null; // wall-clock when the outro began
-    const LOAD_MS = LOAD_END_S * 1000;
+    const LOAD_MS = LOAD_MIN_MS;
 
     const tick = (now) => {
       raf = requestAnimationFrame(tick);
@@ -111,10 +105,10 @@ export default function LoaderHost() {
 
       const t = now - startRef.current;
       const ready = !wantedRef.current && loadedRef.current;
-      const base = Math.min(t / LOAD_MS, 1); // natural 1x pace for the 0-100% part
+      const base = Math.min(t / LOAD_MS, 1); // pace of the 0-100% part
 
       if (v.error) {
-        if (ready && t >= LOAD_MS + 1000) hideAfter(FADE_MS);
+        if (ready && t >= LOAD_MS + 600) hideAfter(FADE_MS);
         return;
       }
 
@@ -125,7 +119,7 @@ export default function LoaderHost() {
       let desired;
       if (outroStart !== null) {
         // outro: plain 1x playback to the end
-        desired = Math.min(LOAD_END_S + (now - outroStart) / 1000, dur);
+        desired = Math.min(LOAD_END_S + ((now - outroStart) / 1000) * OUTRO_RATE, dur);
       } else {
         let p; // 0..1 of the "loading" part
         if (ready) p = base;
@@ -133,7 +127,7 @@ export default function LoaderHost() {
         desired = p * LOAD_END_S;
         // Ready, minimum time passed and the 0-100% part is on screen: go.
         if (ready && base >= 1 && v.currentTime >= LOAD_END_S - 0.04) {
-          outroStart = now - Math.max(0, (v.currentTime - LOAD_END_S) * 1000);
+          outroStart = now - Math.max(0, ((v.currentTime - LOAD_END_S) * 1000) / OUTRO_RATE);
         }
       }
 
