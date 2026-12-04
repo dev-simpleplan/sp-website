@@ -620,13 +620,8 @@ section.open-position .op-list.gap-left {
   transition: opacity 0.4s ease;
 }
 
-/* Set by an inline script in <head> when the intro was already shown in this
-   browser session. From first paint, the server-rendered overlay then acts as
-   a plain black cover (no video, no page flash) until its data has arrived. */
-html.sp-loader-seen {
-  background-color: #000; /* canvas colour before the first paint */
-}
-
-.sp-loader-seen .loading[data-mode="full"] .loadingVideo {
-  visibility: hidden;
+/* Set by an inline script in <head> once the intro has played in this browser
+   session: the intro overlay is then never shown again this visit. */
+.sp-loader-seen .loading {
+  display: none !important;
 }
