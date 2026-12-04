@@ -10,12 +10,9 @@ function isDirectVideo(url) {
 function getVideoFileUrl(url) {
   if (!url) return "";
 
-  if (url.startsWith("http")) {
-    return url;
-  }
-
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
-  return `${apiUrl}${url}`;
+  // Route through the same-origin proxy so the http-only Strapi backend
+  // isn't blocked as mixed content on the https (Vercel) site.
+  return getImageUrl({ url });
 }
 
 export default function C1FullImage({ data }) {

@@ -5,11 +5,17 @@
 // (window/document access) that can't run inside the server component.
 // Renders nothing — it's pure side-effects.
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useSetPreFooter } from "../../context/PreFooterContext";
 
 export default function WorkInnerEffects({ preFooterData }) {
-  useSetPreFooter(preFooterData);
+  // Same email-capture pre-footer as the blog pages: the "newsletter"
+  // variant tells Footer to render the email field + Subscribe button.
+  const newsletterPreFooter = useMemo(
+    () => (preFooterData ? { ...preFooterData, variant: "newsletter" } : null),
+    [preFooterData]
+  );
+  useSetPreFooter(newsletterPreFooter);
 
   useEffect(() => {
     const isSafeToRefresh = () => window.scrollY < 200;
