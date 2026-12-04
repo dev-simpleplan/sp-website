@@ -607,18 +607,12 @@ body.hide-side-rails .side-rail {
 section.open-position .op-list.gap-left {
   padding-right: 100px;
 }
+
 .loadingVideo {
   width: 100vw;
   height: 100vh;
   object-fit: cover;
   display: block;
-
-}
-
-/* Intro clip (first visit) stays full-bleed; only the short page loader is
-   zoomed out. */
-.loading[data-mode="fast"] .loadingVideo {
-  transform: scale(0.7);
 }
 
 .loadingFade {
@@ -628,8 +622,7 @@ section.open-position .op-list.gap-left {
 
 /* Set by an inline script in <head> when the intro was already shown in this
    browser session. From first paint, the server-rendered overlay then acts as
-   a plain black cover (no video, no page flash) until the loader hydrates and
-   takes over with the short clip. */
+   a plain black cover (no video, no page flash) until its data has arrived. */
 html.sp-loader-seen {
   background-color: #000; /* canvas colour before the first paint */
 }
