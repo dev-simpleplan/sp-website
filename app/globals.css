@@ -619,9 +619,3 @@ section.open-position .op-list.gap-left {
   opacity: 0;
   transition: opacity 0.4s ease;
 }
-
-/* Set by an inline script in <head> once the intro has played in this browser
-   session: the intro overlay is then never shown again this visit. */
-.sp-loader-seen .loading {
-  display: none !important;
-}
