@@ -16,16 +16,11 @@ import { getLoaderState, subscribeLoader } from "./loaderStore";
 //   - the moment everything is ready it runs up to 100%, then the outro plays
 //     at normal speed and the overlay fades out.
 //
-// Later page loads/navigations get NO video. Optionally (SHOW_COVER) the new
-// page is hidden behind a plain black cover until its API data has arrived, so
-// the empty API-less shell isn't seen. Set SHOW_COVER = false to turn it off.
-const SHOW_COVER = true;
+// Later page loads / navigations get nothing at all (no video, no cover).
 const SEEN_KEY = "sp_loader_seen";
 const SRC = "/videos/loader.mp4";
 const LOAD_END_S = 2.0; // clip time at which "loading…" reads 100%
 const FADE_MS = 400;
-const COVER_FADE_MS = 300;
-const COVER_SETTLE_FRAMES = 3; // frames "not wanted" before the cover lifts
 
 const HOLD = 0.9; // share of the 0-100% part reachable while not ready
 const TAIL = 0.07; // extra slow crawl while waiting (asymptotic) -> ~97%
@@ -36,8 +31,6 @@ export default function LoaderHost() {
   const [visible, setVisible] = useState(true);
   const [fading, setFading] = useState(false);
   const [session, setSession] = useState(0);
-  const [mode, setMode] = useState("full");
-  const [mounted, setMounted] = useState(false);
   const videoRef = useRef(null);
   const wantedRef = useRef(false); // a page is fetching data
   const loadedRef = useRef(false); // window load fired
@@ -47,11 +40,8 @@ export default function LoaderHost() {
   const failedRef = useRef(false);
   const timerRef = useRef(null);
   const seenRef = useRef(false);
-  const modeRef = useRef("full");
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true); // only now start downloading the clip (not in the SSR HTML)
     startRef.current = performance.now();
     wantedRef.current = getLoaderState().wanted;
 
@@ -59,27 +49,12 @@ export default function LoaderHost() {
       seenRef.current = !!sessionStorage.getItem(SEEN_KEY);
     } catch {}
 
-    const hideNow = () => {
+    if (seenRef.current) {
+      // Not the first page of this visit: the intro already played. (CSS has
+      // already hidden the server-rendered overlay from first paint.)
       visibleRef.current = false;
       setVisible(false);
-    };
-
-    const showCover = () => {
-      clearTimeout(timerRef.current);
-      fadingRef.current = false;
-      visibleRef.current = true;
-      modeRef.current = "cover";
-      setMode("cover");
-      setFading(false);
-      setVisible(true);
-      setSession((n) => n + 1);
-    };
-
-    if (seenRef.current) {
-      // Not the first page of this visit: no video. The server-rendered
-      // overlay is already a black cover; keep it only until data is in.
-      if (SHOW_COVER) showCover();
-      else hideNow();
+      return;
     }
 
     const onLoad = () => {
@@ -90,10 +65,6 @@ export default function LoaderHost() {
 
     const unsub = subscribeLoader(({ wanted }) => {
       wantedRef.current = wanted;
-      // Client-side navigation to a page that fetches data.
-      if (SHOW_COVER && seenRef.current && wanted && (!visibleRef.current || fadingRef.current)) {
-        showCover();
-      }
     });
 
     return () => {
@@ -105,41 +76,23 @@ export default function LoaderHost() {
 
   useEffect(() => {
     if (!visible) return;
-    const m = modeRef.current;
     let raf;
 
-    const hideAfter = (fadeMs, markSeen) => {
+    const hideAfter = (fadeMs) => {
       if (fadingRef.current) return;
       fadingRef.current = true;
       setFading(true);
-      if (markSeen) {
-        try {
-          sessionStorage.setItem(SEEN_KEY, "1");
-        } catch {}
-      }
+      try {
+        sessionStorage.setItem(SEEN_KEY, "1");
+      } catch {}
       timerRef.current = setTimeout(() => {
         seenRef.current = true;
-        modeRef.current = "cover";
-        setMode("cover");
         visibleRef.current = false;
         fadingRef.current = false;
         setVisible(false);
         setFading(false);
       }, fadeMs);
     };
-
-    // ---- cover: no video, lifts as soon as the page's data is there ----
-    if (m === "cover") {
-      let quiet = 0;
-      const tickCover = () => {
-        raf = requestAnimationFrame(tickCover);
-        if (fadingRef.current) return;
-        quiet = wantedRef.current ? 0 : quiet + 1;
-        if (quiet >= COVER_SETTLE_FRAMES) hideAfter(COVER_FADE_MS, false);
-      };
-      raf = requestAnimationFrame(tickCover);
-      return () => cancelAnimationFrame(raf);
-    }
 
     // ---- intro clip ----
     const v = videoRef.current;
@@ -161,7 +114,7 @@ export default function LoaderHost() {
       const base = Math.min(t / LOAD_MS, 1); // natural 1x pace for the 0-100% part
 
       if (v.error) {
-        if (ready && t >= LOAD_MS + 1000) hideAfter(FADE_MS, true);
+        if (ready && t >= LOAD_MS + 1000) hideAfter(FADE_MS);
         return;
       }
 
@@ -194,7 +147,7 @@ export default function LoaderHost() {
       // Autoplay refused by the browser: scrub the frame instead of playing.
       if (failedRef.current) {
         v.currentTime = Math.min(desired, dur - 0.01);
-        if (outroStart !== null && v.currentTime >= dur - 0.05) hideAfter(FADE_MS, true);
+        if (outroStart !== null && v.currentTime >= dur - 0.05) hideAfter(FADE_MS);
         return;
       }
 
@@ -218,7 +171,7 @@ export default function LoaderHost() {
       }
 
       if (outroStart !== null && (v.ended || v.currentTime >= dur - 0.05)) {
-        hideAfter(FADE_MS, true);
+        hideAfter(FADE_MS);
       }
     };
 
@@ -228,32 +181,23 @@ export default function LoaderHost() {
 
   if (!visible) return null;
 
-  const cls = ["loading"];
-  if (fading) cls.push("loadingFade");
-
   return (
     <div
-      className={cls.join(" ")}
-      data-mode={mode}
-      style={
-        fading
-          ? { transitionDuration: `${mode === "full" ? FADE_MS : COVER_FADE_MS}ms` }
-          : undefined
-      }
+      className={`loading${fading ? " loadingFade" : ""}`}
+      data-mode="full"
+      style={fading ? { transitionDuration: `${FADE_MS}ms` } : undefined}
     >
-      {mode === "full" && (
-        <video
-          ref={videoRef}
-          className="loadingVideo"
-          src={mounted ? SRC : undefined}
-          muted
-          playsInline
-          preload="auto"
-          onError={() => {
-            failedRef.current = true;
-          }}
-        />
-      )}
+      <video
+        ref={videoRef}
+        className="loadingVideo"
+        src={SRC}
+        muted
+        playsInline
+        preload="auto"
+        onError={() => {
+          failedRef.current = true;
+        }}
+      />
     </div>
   );
 }
