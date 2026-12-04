@@ -5,7 +5,10 @@ export default function C2FullImage({ data }) {
   if (!image) return null;
 
   return (
-    <section className="work-c2">
+    <section
+      className="work-c2"
+      style={{ backgroundColor: data?.colour_code_bg }}
+    >
       <img
         src={getImageUrl(image)}
         alt={image.alternativeText || ""}

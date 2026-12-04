@@ -26,7 +26,10 @@ export default function C13({ data }) {
             style={data?.colour_code_text ? { color: data.colour_code_text } : undefined}
           >
             {block.children?.map((child, childIndex) => (
-              <span key={childIndex}>
+              <span
+                key={childIndex}
+                style={child.bold ? { fontWeight: 700 } : undefined}
+              >
                 {child.text}
               </span>
             ))}
