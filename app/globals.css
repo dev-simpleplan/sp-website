@@ -513,11 +513,11 @@ img {
 .loading {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 2147483000;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--sp-black);
+  background-color: #000; /* same as the clip's own background */
 }
 
 .loadingIn {
@@ -612,9 +612,28 @@ section.open-position .op-list.gap-left {
   height: 100vh;
   object-fit: cover;
   display: block;
+
+}
+
+/* Intro clip (first visit) stays full-bleed; only the short page loader is
+   zoomed out. */
+.loading[data-mode="fast"] .loadingVideo {
+  transform: scale(0.7);
 }
 
 .loadingFade {
   opacity: 0;
   transition: opacity 0.4s ease;
+}
+
+/* Set by an inline script in <head> when the intro was already shown in this
+   browser session. From first paint, the server-rendered overlay then acts as
+   a plain black cover (no video, no page flash) until the loader hydrates and
+   takes over with the short clip. */
+html.sp-loader-seen {
+  background-color: #000; /* canvas colour before the first paint */
+}
+
+.sp-loader-seen .loading[data-mode="full"] .loadingVideo {
+  visibility: hidden;
 }
