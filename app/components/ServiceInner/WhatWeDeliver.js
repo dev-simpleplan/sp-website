@@ -3,6 +3,7 @@ import { useRef, useEffect, useState, useCallback } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Mousewheel, FreeMode } from "swiper/modules";
 import "swiper/css";
+import { watchPointerOnScroll } from "../../lib/pointerOnScroll";
 import { getImageUrl } from "../getImageUrl";
 
 const extractText = (description = []) =>
@@ -141,6 +142,11 @@ export default function WhatWeDeliver({ id, data }) {
     };
 
     slider.addEventListener("mouseenter", onMouseEnter);
+    // Page scrolled under a resting mouse: show/hide the cursor anyway.
+    const stopScrollWatch = watchPointerOnScroll(slider, (inside, p) => {
+      if (inside) onMouseEnter({ clientX: p.x, clientY: p.y });
+      else onMouseLeave();
+    });
     slider.addEventListener("mouseleave", onMouseLeave);
     // Track pointermove on window instead of mousemove on the slider: while
     // a button is held (dragging) the browser stops firing mousemove but
@@ -151,6 +157,7 @@ export default function WhatWeDeliver({ id, data }) {
 
     return () => {
       slider.removeEventListener("mouseenter", onMouseEnter);
+      stopScrollWatch();
       slider.removeEventListener("mouseleave", onMouseLeave);
       window.removeEventListener("pointermove", onMouseMove, true);
       window.removeEventListener("pointerup", onMouseMove, true);

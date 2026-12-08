@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
+import { watchPointerOnScroll } from "../lib/pointerOnScroll";
 import { getImageUrl } from "./getImageUrl";
 
 const formatDate = (dateString) => {
@@ -153,6 +154,11 @@ export default function ThinkBeforeBuild({ id, data }) {
     };
 
     slider.addEventListener("mouseenter", onMouseEnter);
+    // Page scrolled under a resting mouse: show/hide the cursor anyway.
+    const stopScrollWatch = watchPointerOnScroll(slider, (inside, p) => {
+      if (inside) onMouseEnter({ clientX: p.x, clientY: p.y });
+      else onMouseLeave();
+    });
     slider.addEventListener("mousemove", onMouseMove);
     slider.addEventListener("mouseleave", onMouseLeave);
     slider.addEventListener("mousedown", onMouseDown);
@@ -161,6 +167,7 @@ export default function ThinkBeforeBuild({ id, data }) {
 
     return () => {
       slider.removeEventListener("mouseenter", onMouseEnter);
+      stopScrollWatch();
       slider.removeEventListener("mousemove", onMouseMove);
       slider.removeEventListener("mouseleave", onMouseLeave);
       slider.removeEventListener("mousedown", onMouseDown);
