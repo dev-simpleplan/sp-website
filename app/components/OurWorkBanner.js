@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { getImageUrl } from "./getImageUrl";
+import { getPointer } from "../lib/pointerOnScroll";
 
 const getText = (blocks) =>
   (blocks || [])
@@ -490,6 +491,12 @@ export default function OurWorkBanner({ id, data, isReady = true }) {
     const handleLeave = () => hideCta();
 
     const handleScroll = () => {
+      // Also known from wheel events, when the mouse itself hasn't moved.
+      const pointer = getPointer();
+      if (pointer) {
+        lastX = pointer.x;
+        lastY = pointer.y;
+      }
       const rect = hoverTarget.getBoundingClientRect();
       const isInside =
         lastX >= rect.left && lastX <= rect.right && lastY >= rect.top && lastY <= rect.bottom;
@@ -507,6 +514,7 @@ export default function OurWorkBanner({ id, data, isReady = true }) {
     hoverTarget.addEventListener("mousemove", handleMove);
     hoverTarget.addEventListener("mouseleave", handleLeave);
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("wheel", handleScroll, { passive: true });
 
     // The grow just finished — if the cursor is already resting over the
     // card, reveal the CTA now instead of waiting for a mouseenter that
@@ -523,6 +531,7 @@ export default function OurWorkBanner({ id, data, isReady = true }) {
       hoverTarget.removeEventListener("mousemove", handleMove);
       hoverTarget.removeEventListener("mouseleave", handleLeave);
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("wheel", handleScroll);
 
       // This teardown runs when the card shrinks back down (see
       // shrinkItem) — at that point there's no listener left to ever hide
@@ -532,6 +541,10 @@ export default function OurWorkBanner({ id, data, isReady = true }) {
       // stuck mid-fade.
       if (isHovering) {
         isHovering = false;
+        // Stop a still-running show tween, or it would re-reveal the circle
+        // after this teardown (a wheel event shows it just before the card
+        // starts shrinking).
+        gsap.killTweensOf(cta);
         gsap.set(cta, { scale: 0.4, opacity: 0 });
       }
       hoverTarget.style.cursor = "";
