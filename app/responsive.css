@@ -110,14 +110,6 @@
 
   /* ---------------------- */
   /* ==== OUR WORK PAGE === */
-  .our-work-banner-in {
-    max-width: calc(100% - 40px);
-  }
-
-  .we-are-proud-company-card.ow-banner-card {
-    width: 90%;
-  }
-
   .ow-banner-cursor-cta {
     display: none;
   }
@@ -530,6 +522,11 @@
 
   section#service-banner {
     padding: 100px 0 0px;
+  }
+
+  /* Our Work's pinned stage handles its own header spacing. */
+  section#service-banner.our-work-banner {
+    padding-top: 0;
   }
 
   .ticker-track {
