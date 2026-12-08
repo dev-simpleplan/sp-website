@@ -3,6 +3,35 @@ import { useRef } from "react";
 import { getImageUrl } from "../getImageUrl";
 import useStickyHorizontalTrack from "../../hooks/useStickyHorizontalTrack";
 
+// A project picked from "Works" in Strapi: everything shown comes from the
+// Work itself, so editing the Work updates every service page that uses it.
+const fromWork = (work) => ({
+  id: work.documentId || work.id,
+  title: work.title,
+  text: work.short_description,
+  image: work.featured_image,
+  year: work.project_year,
+  work_stats: (work.result || []).map((r) => ({
+    id: r.id,
+    numbertext: r.number,
+    textbelownumber: r.text,
+  })),
+  // "serveces" is the field's actual name in Strapi.
+  services_provided: (work.we_have_provided || []).map((s) => ({
+    id: s.id,
+    title: s.serveces,
+  })),
+  title_of_services_provided: "services we\u2019ve provided",
+  cta_text: "learn about the project",
+  cta_link: work.slug ? `/work/${work.slug}` : null,
+});
+
+// Entries typed directly into the service (the older way).
+const fromProudWork = (card) => ({
+  ...card,
+  text: card.description?.[0]?.children?.[0]?.text,
+});
+
 // Distinct outer classname (we-are-proud-work, not we-are-proud) — this
 // used to share classes with the homepage's WeAreProud.js, which broke once
 // that component's CSS moved to the sticky/scroll-driven pattern (its
@@ -11,7 +40,11 @@ export default function OurProudWork({ id, data }) {
   const sectionRef = useRef(null);
   const trackRef = useRef(null);
 
-  const cards = data?.proud_work || [];
+  // Selected Works win; services that haven't picked any yet keep showing
+  // their own proud_work entries.
+  const cards = data?.works?.length
+    ? data.works.map(fromWork)
+    : (data?.proud_work || []).map(fromProudWork);
 
   useStickyHorizontalTrack(sectionRef, trackRef, [cards.length]);
 
@@ -57,7 +90,7 @@ export default function OurProudWork({ id, data }) {
                     <div className="wap-text">
                       <div className="wap-text-left">
                         <h5>{card.title}</h5>
-                        <p>{card.description?.[0]?.children?.[0]?.text}</p>
+                        <p>{card.text}</p>
                       </div>
                     </div>
 
@@ -80,16 +113,18 @@ export default function OurProudWork({ id, data }) {
                     )}
                   </div>
 
-                  <div className="fw-right-bottom">
-                    <p className="eye-head">{card.title_of_services_provided}</p>
-                    <div className="fw-points-wrap">
-                      <ul>
-                        {card.services_provided?.map((service) => (
-                          <li key={service.id}>{service.title}</li>
-                        ))}
-                      </ul>
+                  {card.services_provided?.length > 0 && (
+                    <div className="fw-right-bottom">
+                      <p className="eye-head">{card.title_of_services_provided}</p>
+                      <div className="fw-points-wrap">
+                        <ul>
+                          {card.services_provided?.map((service) => (
+                            <li key={service.id}>{service.title}</li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
             ))}
