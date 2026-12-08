@@ -807,8 +807,13 @@
 }
 
 @keyframes wds-slide-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .wds-slide-in {
@@ -2595,6 +2600,18 @@
   cursor: none !important;
 }
 
+/* Culture video slider: hide the real pointer in the gaps between cards too,
+   else it shows next to the drag cursor. Desktop only (the drag cursor is
+   hidden at <=991px); the play button and CTA keep their pointer. */
+@media screen and (min-width: 992px) {
+
+  .culture-videos-slider.has-custom-cursor .swiper,
+  .culture-videos-slider.has-custom-cursor .swiper-wrapper,
+  .culture-videos-slider.has-custom-cursor .swiper-slide {
+    cursor: none;
+  }
+}
+
 .products-section-slider .swiper,
 .products-section-slider .swiper-wrapper,
 .products-section-slider .swiper-slide {
@@ -3402,42 +3419,341 @@ a.custom-btn.cta {
 
 
 .our-work-banner {
-  background-color: var(--sp-red);
-  overflow: visible;
+  /* 80% of the screen for the projects, 20% for the title. */
+  --owf-nav: 80px;
+  /* room under the site header */
+  --owf-head: 20svh;
+  --owf-stage: calc(80svh - var(--owf-nav));
+  --owf-side: 200px;
+  /* stats column */
+  --owf-w: min(46vw, calc((var(--owf-stage) - 130px) * 1.857));
+  --owf-h: calc(var(--owf-w) / 1.857);
   position: relative;
+  /* one screen, plus one stage of scrolling for every further project */
+  height: calc(100svh + (var(--owf-count) - 1) * var(--owf-stage));
+  background-color: var(--sp-red);
+  color: #fff;
 }
 
-.ow-banner-head-sticky {
+.owf-stage {
   position: sticky;
   top: 0;
-  height: 100vh;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.our-work-banner-cards {
-  margin-top: -100vh;
+  height: 100svh;
+  padding-top: var(--owf-nav);
   overflow: hidden;
 }
 
-.our-work-banner-in {
-  height: 100vh;
+.owf-viewport {
+  height: var(--owf-stage);
+  margin: 0 70px;
+  overflow: hidden;
+}
+
+.owf-track {
+  will-change: transform;
+}
+
+.owf-slide {
+  --owf-x: max(0px, calc((100% - var(--owf-w) - 20px - var(--owf-side)) / 2));
+  --owf-y: max(0px, calc((var(--owf-stage) - var(--owf-h) - 110px) / 2));
   position: relative;
-  overflow: hidden;
-  z-index: 5;
-  /* paint above .ow-banner-head-sticky (z-index: 2) */
-
-  display: flex;
-  /* flex-direction: column; */
-  align-items: center;
-
-  max-width: calc(100% - 140px);
-  margin: 0 auto;
+  height: var(--owf-stage);
 }
 
-.we-are-proud-company-card.ow-banner-card {
-  margin: 0 auto;
-  overflow: visible;
+.owf-media {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  left: var(--owf-x);
+  top: var(--owf-y);
+  width: var(--owf-w);
+  height: var(--owf-h);
+  transition:
+    left 0.7s cubic-bezier(0.65, 0, 0.35, 1),
+    top 0.7s cubic-bezier(0.65, 0, 0.35, 1),
+    width 0.7s cubic-bezier(0.65, 0, 0.35, 1),
+    height 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.owf-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.owf-stage.is-grown .owf-media {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: calc(100% - 12px);
+}
+
+.owf-tag {
+  position: absolute;
+  top: 16px;
+  right: 0;
+  padding: 10px 16px;
+  background: #fff;
+  color: #111;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.owf-details {
+  display: contents;
+}
+
+.owf-caption,
+.owf-stats {
+  position: absolute;
+  /* wait for the image to finish shrinking before the text returns */
+  transition: opacity 0.25s ease 0.55s;
+}
+
+.owf-stage.is-grown .owf-caption,
+.owf-stage.is-grown .owf-stats {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+.owf-caption {
+  left: var(--owf-x);
+  top: calc(var(--owf-y) + var(--owf-h) + 20px);
+  width: var(--owf-w);
+  padding-left: 15px;
+}
+
+.owf-caption h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-aspekta);
+  font-size: 28px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.owf-caption p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.owf-stats {
+  left: calc(var(--owf-x) + var(--owf-w) + 20px);
+  top: calc(var(--owf-y) + 28px);
+  width: var(--owf-side);
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.owf-stat h4 {
+  margin: 0;
+  font-family: var(--font-aspekta);
+  font-size: 56px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.owf-stat h4 span {
+  margin-left: 4px;
+  font-size: 40px;
+  font-weight: 400;
+}
+
+.owf-stat p {
+  font-size: 18px;
+}
+
+.owf-did p {
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.owf-did .owf-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.owf-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--owf-head);
+  padding: 0 20px;
+}
+
+.owf-head h1 {
+  margin: 0;
+  font-size: min(11.5vw, 19svh);
+  font-weight: 100;
+  line-height: 1.05;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (min-width: 992px) {
+  .owf-stage.is-grown a.owf-media {
+    cursor: none;
+  }
+}
+
+/* Phones and tablets held upright: details go under the image, and the
+   smaller title needs less than 20% of the screen. */
+@media screen and (max-width: 991px) and (orientation: portrait) {
+  .our-work-banner {
+    --owf-nav: 70px;
+    --owf-head: 12svh;
+    --owf-stage: calc(88svh - var(--owf-nav));
+    --owf-w: min(calc(100vw - 40px), calc((var(--owf-stage) - 270px) * 1.333));
+    --owf-h: calc(var(--owf-w) / 1.333);
+  }
+
+  .owf-viewport {
+    margin: 0 20px;
+  }
+
+  .owf-slide {
+    --owf-x: calc((100% - var(--owf-w)) / 2);
+    --owf-y: max(0px, calc((var(--owf-stage) - var(--owf-h) - 270px) / 2));
+  }
+
+  .owf-details {
+    display: block;
+    position: absolute;
+    left: var(--owf-x);
+    right: var(--owf-x);
+    top: calc(var(--owf-y) + var(--owf-h) + 16px);
+  }
+
+  .owf-caption,
+  .owf-stats {
+    position: static;
+    width: auto;
+  }
+
+  .owf-caption {
+    padding-left: 0;
+  }
+
+  .owf-caption h3 {
+    font-size: 22px;
+  }
+
+  .owf-caption p {
+    font-size: 15px;
+  }
+
+  .owf-stats {
+    flex-direction: row;
+    gap: 32px;
+    margin-top: 20px;
+  }
+
+  .owf-stat h4 {
+    font-size: 40px;
+  }
+
+  .owf-stat h4 span {
+    font-size: 28px;
+  }
+
+  .owf-stat p,
+  .owf-did p {
+    font-size: 14px;
+  }
+}
+
+/* Small upright phones: tighten the text so all of it fits the stage. */
+@media screen and (max-width: 991px) and (orientation: portrait) and (max-height: 700px) {
+  .owf-tag {
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .owf-caption p {
+    -webkit-line-clamp: 2;
+    font-size: 13px;
+  }
+
+  .owf-stats {
+    gap: 20px;
+    margin-top: 12px;
+  }
+
+  .owf-stat p,
+  .owf-did p {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}
+
+/* Short screens (phones held sideways). */
+@media screen and (max-height: 500px) and (orientation: landscape) {
+  .our-work-banner {
+    --owf-nav: 56px;
+    --owf-side: 140px;
+    --owf-w: min(46vw, calc((var(--owf-stage) - 80px) * 1.857));
+  }
+
+  .owf-viewport {
+    margin: 0 20px;
+  }
+
+  .owf-slide {
+    --owf-y: max(0px, calc((var(--owf-stage) - var(--owf-h) - 70px) / 2));
+  }
+
+  .owf-caption {
+    top: calc(var(--owf-y) + var(--owf-h) + 10px);
+  }
+
+  .owf-caption h3 {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+
+  .owf-caption p {
+    font-size: 13px;
+    -webkit-line-clamp: 2;
+  }
+
+  .owf-stats {
+    top: var(--owf-y);
+    gap: 12px;
+  }
+
+  .owf-stat h4 {
+    font-size: 30px;
+  }
+
+  .owf-stat h4 span {
+    font-size: 22px;
+  }
+
+  .owf-stat p,
+  .owf-did p {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .owf-media,
+  .owf-caption,
+  .owf-stats {
+    transition: none;
+  }
 }
 
 .ofw-img {
@@ -3507,61 +3823,6 @@ a.custom-btn.cta {
   opacity: 1;
 }
 
-.ow-banner-img-wrap {
-  position: relative;
-  /* anchor for the tag inside it */
-  overflow: hidden;
-}
-
-.ow-banner-tag {
-  position: absolute;
-  top: 16px;
-  right: 0px;
-  background: #fff;
-  color: #111;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 10px 16px;
-  z-index: 1;
-  /* stays above the image, inside the same growing box */
-  white-space: nowrap;
-}
-
-/* .ow-banner-head{
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: -40px;
-  width: 100%;
-}
-
-.ow-banner-title h1{
-  font-size: clamp(48px, 12.17vw, 600px);
-  font-weight: 100;
-} */
-
-.ow-banner-head {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -40px;
-  /* start here, adjust to taste */
-  z-index: 2;
-  /* must stay below .ow-item-media (z-index: 5), compact or grown */
-  pointer-events: none;
-}
-
-.ow-banner-title h1 {
-  margin: 0;
-  color: #fff;
-  /* font-style: italic; */
-  font-weight: 100;
-  font-size: clamp(26px, 12vw, 200px);
-  line-height: 1;
-  text-align: center;
-}
-
 .ow-banner-cursor-cta {
   position: fixed;
   top: 0;
@@ -3587,45 +3848,6 @@ a.custom-btn.cta {
   will-change: transform, opacity;
 }
 
-
-.ow-banner-card .fold-wrap.hrzntl-scroll-company .left {
-  display: grid;
-  grid-template-rows: repeat(2, auto);
-  gap: 20px;
-}
-
-.ow-banner-card .fold-wrap.hrzntl-scroll-company .left .wap-img {
-  margin-bottom: 0;
-}
-
-.ow-banner-card .fold-wrap.hrzntl-scroll-company .left .wap-img .img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.ow-banner-card .fold-wrap.hrzntl-scroll-company .right {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  width: 220px;
-  flex-shrink: 0;
-  justify-content: flex-start;
-  padding-top: 4px;
-}
-
-@media screen and (max-width: 1440px) {
-  .we-are-proud-company-card.ow-banner-card {
-    width: 90%;
-  }
-}
-
-@media screen and (max-width: 1200px) {
-  .ow-banner-head {
-    bottom: 0;
-  }
-}
 
 /* ── Our Work: vertical scroll list ──────────────────────────
    Stacked, one-per-viewport items using the same card layout as the
@@ -3718,7 +3940,7 @@ a.custom-btn.cta {
 
 
 .all-work {
-  margin: 180px 0;
+  margin: 120px 0;
 }
 
 .all-work-in {

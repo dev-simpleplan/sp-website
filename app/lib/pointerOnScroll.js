@@ -20,6 +20,36 @@ export function getPointer() {
   return pointer;
 }
 
+// The browser may keep drawing the old OS cursor until the mouse moves: the
+// arrow stays on top of a custom cursor, or stays invisible after leaving a
+// `cursor: none` area. Changing the cursor style of the element under the
+// pointer for a moment makes the browser redraw it.
+let refreshTimer = null;
+
+export function refreshCursorSoon() {
+  clearTimeout(refreshTimer);
+  // Wait for scrolling to settle; cursor updates are held back during it.
+  refreshTimer = setTimeout(() => {
+    if (!pointer) return;
+    const el = document.elementFromPoint(pointer.x, pointer.y);
+    if (!el) return;
+    const value = el.style.getPropertyValue("cursor");
+    const priority = el.style.getPropertyPriority("cursor");
+    const current = getComputedStyle(el).cursor;
+    el.style.setProperty(
+      "cursor",
+      current === "default" ? "auto" : "default",
+      "important"
+    );
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (value) el.style.setProperty("cursor", value, priority);
+        else el.style.removeProperty("cursor");
+      })
+    );
+  }, 150);
+}
+
 // Calls onChange(inside, position) after a scroll/wheel, where `inside` says
 // whether the resting pointer is now over `area` (and not over an element
 // matching `ignore`, or covered by something else such as the header).
@@ -38,6 +68,7 @@ export function watchPointerOnScroll(area, onChange, { ignore } = {}) {
 
   const schedule = () => {
     if (frame === null) frame = requestAnimationFrame(check);
+    refreshCursorSoon();
   };
 
   window.addEventListener("scroll", schedule, { capture: true, passive: true });
