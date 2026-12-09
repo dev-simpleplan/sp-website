@@ -31,7 +31,7 @@ export default function WeAreProud_headingScroll({ id, data }) {
   if (!data) return null;
 
   return (
-    <section ref={sectionRef} className="we-are-proud-company" id={id}>
+    <section ref={sectionRef} className="we-are-proud-company" id={id} data-sticky-section>
       <div className="we-are-proud-company-sticky">
         <div className="container">
 
