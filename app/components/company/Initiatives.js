@@ -211,7 +211,6 @@ export default function Initiatives({ id, data }) {
     <Link
       href={ctaLink}
       className="custom-btn"
-      target="_blank"
       rel="noopener noreferrer"
     >
       <span>{ctaText}</span>
