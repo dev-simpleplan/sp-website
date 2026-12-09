@@ -9,6 +9,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import AnimationProvider from "./components/AnimationProvider"
 import SideRailVisibilityWatcher from "./components/SideRailVisibilityWatcher";
+import ExternalLinks from "./components/ExternalLinks";
 import SelectionColorWatcher from "./components/SelectionColorWatcher";
 import { PreFooterProvider } from "./context/PreFooterContext";
 
@@ -46,6 +47,7 @@ export default function RootLayout({ children }) {
       </head>
       <body suppressHydrationWarning>
         <LoaderHost />
+        <ExternalLinks />
         <SideRailVisibilityWatcher />
         <SelectionColorWatcher />
         <Header />

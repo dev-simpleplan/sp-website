@@ -5,7 +5,7 @@ export const STRAPI_BASE_URL = "http://72.61.235.119:1337";
 // be populated per component type with `on`. Every other component keeps
 // the old one-level populate=*.
 const WORK_INNER_COMPONENTS = [
-  "c1", "c2", "c3", "c6", "c7", "c8", "c10", "c11", "c13", "c14", "c16",
+  "c1", "c2", "c3", "c5", "c6", "c7", "c8", "c10", "c11", "c13", "c14", "c16",
 ];
 
 export const WORK_INNER_POPULATE_QUERY = [

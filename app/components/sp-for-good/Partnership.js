@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import axios from "axios";
 
 // Small, hardcoded starter list for the phone country-code picker. The API
 // doesn't provide a country list, so this covers a few common ones with
@@ -24,33 +23,41 @@ export default function Partnership({ id, data }) {
   const [whatNeed, setWhatNeed] = useState("");
   const [country, setCountry] = useState(COUNTRY_CODES[0]);
   const [isCountryOpen, setIsCountryOpen] = useState(false);
-  const [status, setStatus] = useState("idle"); // idle | submitting | success | error
+  const [status, setStatus] = useState("idle"); // idle | submitting | error
+  const [errorMsg, setErrorMsg] = useState("");
 
   if (!data) return null;
 
   const description = data?.description?.[0]?.children?.[0]?.text;
 
+  // Same setup as the /contact page forms: submit to /api/contact, which
+  // saves the entry in Strapi's form-details collection, then go to
+  // /thank-you. form_type "contact" + inquire_about "SP for Good" is how
+  // these entries are told apart in Strapi.
   async function handleSubmit(e) {
     e.preventDefault();
     if (status === "submitting") return;
 
     setStatus("submitting");
+    setErrorMsg("");
+
+    const fd = new FormData();
+    fd.set("form_type", "contact");
+    fd.set("name", name);
+    fd.set("email", email);
+    fd.set("phone_number", `${country.dial} ${phone}`.trim());
+    fd.set("inquire_about", "SP for Good");
+    fd.set("what_need", whatNeed);
+
     try {
-      // Proxied through our own /api/forms route instead of hitting the
-      // http-only Strapi backend directly from the browser — same
-      // mixed-content issue we fixed for header/footer/images.
-      await axios.post("/api/forms", {
-        name,
-        email,
-        phone_number: `${country.dial} ${phone}`.trim(),
-        what_need: whatNeed,
-      });
-      setStatus("success");
+      const res = await fetch("/api/contact", { method: "POST", body: fd });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(result.error || "Something went wrong");
       router.push("/thank-you");
     } catch (error) {
       console.error("Error submitting partnership form:", error);
+      setErrorMsg(error.message || "Something went wrong. Please try again.");
       setStatus("error");
-      setTimeout(() => setStatus("idle"), 4000);
     }
   }
 
@@ -154,7 +161,7 @@ export default function Partnership({ id, data }) {
 
                 <input
                   id="pf-phone"
-                  type="number"
+                  type="tel"
                   className="pf-phone-input"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -184,11 +191,7 @@ export default function Partnership({ id, data }) {
               disabled={status === "submitting"}
             >
               <span>
-                {status === "submitting"
-                  ? "Sending..."
-                  : status === "success"
-                  ? "Sent!"
-                  : "Hit Send"}
+                {status === "submitting" ? "Sending..." : "Hit Send"}
               </span>
               <span className="arrow-wrap">
                     <svg className="arrow arrow-1" width="12" height="12" viewBox="0 0 12 12" fill="none"
@@ -209,7 +212,7 @@ export default function Partnership({ id, data }) {
 
             {status === "error" && (
               <p className="pf-form-message" role="alert">
-                Something went wrong — please try again.
+                {errorMsg}
               </p>
             )}
           </form>

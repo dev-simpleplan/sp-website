@@ -20,7 +20,7 @@ export default function ServiceWeAreProud({ id, data }) {
               <div className="we-are-proud-in">
                 {cards.map((card) => (
                   <a
-                    href={card.href || "#!"}
+                    href={card.case_study_url || "#!"}
                     key={card.id}
                     className="fold-wrap"
                     draggable="false"
