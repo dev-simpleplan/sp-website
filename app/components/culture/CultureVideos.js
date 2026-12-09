@@ -11,12 +11,33 @@ const PLAY_ICON = (
   </svg>
 );
 
-const getYouTubeId = (url) =>
-  url
-    ? url.match(
-        /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([^&?/]+)/
-      )?.[1] || ""
-    : "";
+// Pulls the video id out of any common YouTube link: watch?v=, youtu.be/,
+// /embed/, /shorts/, /live/ and /v/ (www., m. and music. hosts, extra query
+// params like ?si= or &t= are ignored). A bare 11-character id also works.
+const getYouTubeId = (url) => {
+  if (!url) return "";
+
+  const raw = String(url).trim();
+  if (/^[\w-]{11}$/.test(raw)) return raw;
+
+  let parsed;
+  try {
+    parsed = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    return "";
+  }
+
+  const host = parsed.hostname.replace(/^(www|m|music)\./, "");
+
+  if (host === "youtu.be") return parsed.pathname.split("/")[1] || "";
+
+  if (host === "youtube.com" || host === "youtube-nocookie.com") {
+    if (parsed.pathname === "/watch") return parsed.searchParams.get("v") || "";
+    return parsed.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]+)/)?.[1] || "";
+  }
+
+  return "";
+};
 
 // Same singleton loader as ServiceBanner.js — the YT iframe API script only
 // ever needs to load once, and every VideoCard on the page shares it.
