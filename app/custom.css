@@ -82,6 +82,7 @@
   justify-content: center;
   text-align: center;
   padding: 160px 40px 100px;
+  min-height: 100vh;
 }
 
 .home-banner-in h1 {
