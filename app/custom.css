@@ -1032,6 +1032,7 @@
   font-weight: 400;
   letter-spacing: 0em;
   line-height: 110%;
+  max-width: 55ch;
 }
 
 .wap-text-left p {
