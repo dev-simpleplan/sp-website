@@ -5,6 +5,9 @@ import { usePathname } from "next/navigation";
 import styles from "./header.module.css";
 import MainLogo from "./images/logo.png";
 import BlackLogo from "./images/logo-black.svg";
+// Imported (not a "/public" URL) so Next serves it from /_next/static, which the
+// site-password gate does not block when the image optimizer fetches it.
+import DropdownImage from "../../public/dropdown-image.jpg";
 import Image from "next/image";
 import Link from "next/link";
 import "../globals.css";
@@ -549,10 +552,9 @@ useEffect(() => {
             <div className={styles.spMegaMenuImageWrap}>
               <Image
                 className={styles.spMegaMenuImage}
-                src="/dropdown-image.png"
+                src={DropdownImage}
                 alt="The simpleplan team"
-                width={100}
-                height={100}
+                sizes="(max-width: 991px) 100vw, 300px"
               />
             </div>
           </div>
