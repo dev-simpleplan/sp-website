@@ -132,7 +132,7 @@ export default function ServiceBanner({ data , id }) {
       <div className="container">
         <div className={styles.spServiceBannerInner}>
           <div className={styles.spContent}>
-            <h2 className={`${styles.spHeading} reveal-heading`}>{title}</h2>
+            <h1 className={`${styles.spHeading} reveal-heading`}>{title}</h1>
 
             <p className={styles.spSubtext}>{subtext}</p>
 
