@@ -988,6 +988,10 @@ picture {
 .similar-cases__desc {
   font: 400 20px var(--font-aspekta);
   line-height: 110%;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 

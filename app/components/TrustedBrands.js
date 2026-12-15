@@ -13,7 +13,7 @@ export default function TrustedBrands({ id, data }) {
 
           <div className="tb-logos">
             <img
-              src={getImageUrl(data?.brand_logos)}
+              src={getImageUrl(data?.brand_logos, undefined, 2400)}
               alt={
                 data?.brand_logos?.alternativeText ||
                 data?.brand_logos?.name ||

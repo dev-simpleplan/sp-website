@@ -7,7 +7,7 @@ import OwnStory from "../../components/work-inner/OwnStory";
 import SimilarCaseStudies from "../../components/work-inner/SimilarCaseStudies";
 import workComponentMap from "../../components/work-inner/work-component-map";
 import WorkInnerEffects from "../../components/work-inner/WorkInnerEffects";
-import { getAllWorkSlugs, getWorkBySlug } from "../../lib/work";
+import { getAllWorkSlugs, getSimilarWorks, getWorkBySlug } from "../../lib/work";
 import "../work-inner.css";
 
 
@@ -39,6 +39,7 @@ export default async function WorkInnerPage({ params }) {
   }
 
   const sections = workData?.work_inner || [];
+  const similarWorks = await getSimilarWorks(slug, workData?.work_categories);
 
   return (
     <div className="work-inner">
@@ -77,7 +78,7 @@ export default async function WorkInnerPage({ params }) {
 
       <OwnStory data={workData?.own_story} />
 
-      <SimilarCaseStudies currentSlug={slug} />
+      <SimilarCaseStudies items={similarWorks} />
     </div>
   );
 }

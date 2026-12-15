@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { getImageUrl } from "./getImageUrl";
+import { useVideoAutoPause } from "../lib/useVideoAutoPause";
 
 const getYoutubeId = (url) =>
   url?.match(
@@ -19,6 +20,8 @@ const resolveUrl = (url) => {
 export default function MeetTheSimp({ id, data }) {
   const iframeRef = useRef(null);
   const videoRef = useRef(null);
+  const wrapRef = useRef(null);
+  const endedRef = useRef(false);
   const [started, setStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -43,6 +46,7 @@ export default function MeetTheSimp({ id, data }) {
 
   // Video finished: bring the thumbnail back so the next play starts over
   const handleEnded = () => {
+    endedRef.current = true;
     setIsPlaying(false);
     setStarted(false);
   };
@@ -69,6 +73,12 @@ export default function MeetTheSimp({ id, data }) {
       const state =
         msg?.event === "onStateChange" ? msg.info : msg?.info?.playerState;
       if (state === 0) handleEnded();
+      // Paused from inside the player: thumbnail back instead of a frozen
+      // frame (the player keeps its position, so play resumes from there).
+      if (state === 2) {
+        setIsPlaying(false);
+        setStarted(false);
+      }
     };
 
     window.addEventListener("message", onMessage);
@@ -98,7 +108,11 @@ export default function MeetTheSimp({ id, data }) {
       // Small delay so iframe is interactive after thumbnail unmounts
       // seekTo(0) restarts the video when replaying after it ended
       setTimeout(() => {
-        postCmd("seekTo", [0, true]);
+        // restart only after it ended; after a pause, continue from there
+        if (endedRef.current) {
+          postCmd("seekTo", [0, true]);
+          endedRef.current = false;
+        }
         postCmd("playVideo");
       }, 100);
       return;
@@ -106,7 +120,22 @@ export default function MeetTheSimp({ id, data }) {
     const next = !isPlaying;
     postCmd(next ? "playVideo" : "pauseVideo");
     setIsPlaying(next);
+    // pausing brings the thumbnail back (no frozen frame)
+    if (!next) setStarted(false);
   };
+
+  // Scrolled out of view: pause and show the thumbnail; the visitor presses
+  // play (or clicks the video) to start again.
+  useVideoAutoPause(wrapRef, () => {
+    if (!isPlaying) return;
+    if (isFile) {
+      videoRef.current?.pause();
+      return;
+    }
+    postCmd("pauseVideo");
+    setIsPlaying(false);
+    setStarted(false);
+  });
 
   const getText = (field) =>
     field
@@ -122,7 +151,7 @@ export default function MeetTheSimp({ id, data }) {
         </div>
         <div className="meet-the-simp-in gap-left">
           <div className="left">
-            <div className="meet-simp-video">
+            <div ref={wrapRef} className="meet-simp-video">
               {/* Strapi uploaded / direct video file */}
               {isFile && (
                 <video
@@ -132,7 +161,12 @@ export default function MeetTheSimp({ id, data }) {
                   playsInline
                   preload="metadata"
                   onPlay={() => setIsPlaying(true)}
-                  onPause={() => setIsPlaying(false)}
+                  onPause={() => {
+                    setIsPlaying(false);
+                    // paused (not ended): thumbnail back, position kept
+                    if (!videoRef.current?.ended) setStarted(false);
+                  }}
+                  onClick={togglePlay}
                   onEnded={handleEnded}
                   style={{
                     position: "absolute",
@@ -165,7 +199,7 @@ export default function MeetTheSimp({ id, data }) {
               )}
 
               {/* Blocks YouTube overlays after play starts */}
-              {!isFile && <div className="video-overlay" />}
+              {!isFile && <div className="video-overlay" onClick={togglePlay} />}
 
               <button
                 className="video-play-btn"

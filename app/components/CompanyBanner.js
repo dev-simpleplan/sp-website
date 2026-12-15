@@ -3,7 +3,7 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { getImageUrl } from "./getImageUrl";
+import { getImageUrl, getImageAlt } from "./getImageUrl";
 
 // Pause between the page being ready and the panels opening.
 const REVEAL_DELAY_MS = 100;
@@ -146,7 +146,7 @@ export default function CompanyBanner({ id, data, loading }) {
         {!hasVideo && imageSrc && (
           <img
             src={imageSrc}
-            alt={title || "Company Banner"}
+            alt={getImageAlt(data?.banner_image, title || "SimplePlan company banner")}
           />
         )}
 

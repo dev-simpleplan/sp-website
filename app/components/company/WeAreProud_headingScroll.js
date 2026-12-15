@@ -1,7 +1,7 @@
 "use client";
 import { useRef } from "react";
 import useStickyHorizontalTrack from "../../hooks/useStickyHorizontalTrack";
-import { getImageUrl } from "../getImageUrl";
+import { getImageUrl, getImageAlt } from "../getImageUrl";
 
 // "3.2 x" / "10 cr" / "$4.5 m" -> { metric: "3.2", suffix: "x" } etc.
 // Splits on the LAST space so a leading "$" (or any prefix) stays attached
@@ -63,7 +63,7 @@ export default function WeAreProud_headingScroll({ id, data }) {
                           <div className="wap-img">
                             <img
                               src={getImageUrl(card.featured_image)}
-                              alt={card.client_name}
+                              alt={getImageAlt(card.featured_image, card.client_name)}
                               className="img"
                             />
                           </div>

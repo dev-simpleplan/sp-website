@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getImageUrl } from "./getImageUrl";
 import useStickyHorizontalTrack from "../hooks/useStickyHorizontalTrack";
+import { useVideoAutoPause } from "../lib/useVideoAutoPause";
 
 // Used only when a card has no video link in Strapi at all.
 const FALLBACK_VIDEO_URL = "https://www.youtube.com/watch?v=a7yNYcLgU_8";
@@ -28,6 +29,7 @@ function VideoFold({ videoUrl, thumbnail }) {
   const [playing, setPlaying] = useState(false);
   const videoRef = useRef(null);
   const iframeRef = useRef(null);
+  const wrapRef = useRef(null);
 
   const youtubeId = getYoutubeId(videoUrl);
   const isFile = !youtubeId && isDirectVideo(videoUrl);
@@ -53,7 +55,12 @@ function VideoFold({ videoUrl, thumbnail }) {
         (d.event === "onStateChange" && d.info === 0) ||
         (d.event === "infoDelivery" && d.info?.playerState === 0);
 
-      if (ended) setPlaying(false); // src goes back to autoplay=0 -> player resets
+      // paused (state 2) also brings the thumbnail back — no frozen frame
+      const paused =
+        (d.event === "onStateChange" && d.info === 2) ||
+        (d.event === "infoDelivery" && d.info?.playerState === 2);
+
+      if (ended || paused) setPlaying(false); // src goes back to autoplay=0 -> player resets
     };
 
     window.addEventListener("message", onMessage);
@@ -67,6 +74,14 @@ function VideoFold({ videoUrl, thumbnail }) {
       "*"
     );
   };
+
+  // Scrolled out of view: stop and show the thumbnail again (the visitor
+  // presses play to start again).
+  useVideoAutoPause(wrapRef, () => {
+    if (!playing) return;
+    if (isFile) videoRef.current?.pause();
+    else setPlaying(false);
+  });
 
   const handlePlay = () => {
     if (!hasVideo) return;
@@ -87,7 +102,7 @@ function VideoFold({ videoUrl, thumbnail }) {
   };
 
   return (
-    <div className="ttb-media ttb-video-wrap">
+    <div ref={wrapRef} className="ttb-media ttb-video-wrap">
       {/* Thumbnail stays in the layout */}
       <img
         src={thumbnail}
@@ -119,6 +134,9 @@ function VideoFold({ videoUrl, thumbnail }) {
           controls
           playsInline
           preload="metadata"
+          onPause={() => {
+            if (!videoRef.current?.ended) setPlaying(false);
+          }}
           onEnded={handleFileEnded}
         />
       )}

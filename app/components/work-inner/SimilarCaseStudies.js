@@ -1,106 +1,53 @@
-"use client";
-
 import Link from "next/link";
-import juicySallyImage from "../images/bl3.png";
-import crawfordImage from "../images/bl2.png";
-import gutlyImage from "../images/we-are-p4.png";
-import orbeImage from "../images/ttb-img.png";
-import lumiredImage from "../images/bl1.png";
-import gravetteImage from "../images/we-are-p2.png";
-
-// Static work items — same source as AllWork.js
-// Add/update entries here as new case studies are added.
-const ALL_WORKS = [
-  {
-    id: "juicy-sally",
-    title: "Juicy Sally",
-    category: "Fashion & Beauty",
-    description: "Lorem ipsum dolor sit amet consectetur.",
-    image: juicySallyImage,
-  },
-  {
-    id: "crawford",
-    title: "Crawford",
-    category: "Fashion & Beauty",
-    description: "Lorem ipsum dolor sit amet consectetur.",
-    image: crawfordImage,
-  },
-  {
-    id: "gutly",
-    title: "Gutly",
-    category: "Fashion & Beauty",
-    description: "Lorem ipsum dolor sit amet consectetur.",
-    image: gutlyImage,
-  },
-  {
-    id: "orbe",
-    title: "Orbe",
-    category: "Fashion & Beauty",
-    description: "Lorem ipsum dolor sit amet consectetur.",
-    image: orbeImage,
-  },
-  {
-    id: "lumired",
-    title: "LumiRed",
-    category: "Fashion & Beauty",
-    description: "Lorem ipsum dolor sit amet consectetur.",
-    image: lumiredImage,
-  },
-  {
-    id: "gravette",
-    title: "Gravette",
-    category: "SaaS / Technology",
-    description: "Lorem ipsum dolor sit amet consectetur.",
-    image: gravetteImage,
-  },
-];
+import { getImageUrl } from "../getImageUrl";
 
 /**
  * SimilarCaseStudies
- * Shows 2 other work cards (excluding the current page's slug).
- * Data is static — no API call needed.
  *
- * @param {string} currentSlug - slug of the currently viewed work page
+ * Shows 2 random works from the same category as the work being viewed
+ * (topped up from other categories if there are fewer than 2). The picking
+ * happens on the server in lib/work.js → getSimilarWorks(), so the links are
+ * in the HTML for crawlers; with ISR (revalidate 60) the pair rotates.
+ *
+ * @param {Array} items - works with { slug, title, short_description, featured_image, tag }
  */
-export default function SimilarCaseStudies({ currentSlug }) {
-  // Filter out the current work, then pick the first 2
-  const similar = ALL_WORKS.filter((w) => w.id !== currentSlug).slice(0, 2);
-
-  if (similar.length === 0) return null;
+export default function SimilarCaseStudies({ items = [] }) {
+  if (!items.length) return null;
 
   return (
     <section className="similar-cases">
-      {/* <div className="container"> */}
-        <div className="similar-cases-in">
-          <h2 className="similar-cases__heading">Similar Case Studies</h2>
+      <div className="similar-cases-in">
+        <h2 className="similar-cases__heading">Similar Case Studies</h2>
 
-          <div className="similar-cases__grid">
-            {similar.map((item) => (
-              <Link
-                key={item.id}
-                href={`/work/${item.id}`}
-                className="similar-cases__card"
-              >
-                <div className="similar-cases__image-wrap">
-                  <img
-                    src={item.image.src}
-                    alt={item.title}
-                    className="similar-cases__image"
-                  />
+        <div className="similar-cases__grid">
+          {items.map((item) => (
+            <Link
+              key={item.slug}
+              href={`/work/${item.slug}`}
+              className="similar-cases__card"
+            >
+              <div className="similar-cases__image-wrap">
+                <img
+                  src={getImageUrl(item.featured_image, "large", 1400)}
+                  alt={item.featured_image?.alternativeText || item.title}
+                  className="similar-cases__image"
+                  loading="lazy"
+                />
 
-                  {/* Category tag — top-right */}
-                  <span className="similar-cases__tag">{item.category}</span>
-                </div>
+                {/* Category tag — top-right */}
+                {item.tag && <span className="similar-cases__tag">{item.tag}</span>}
+              </div>
 
-                <div className="similar-cases__info">
-                  <h3 className="similar-cases__title">{item.title}</h3>
-                  <p className="similar-cases__desc">{item.description}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
+              <div className="similar-cases__info">
+                <h3 className="similar-cases__title">{item.title}</h3>
+                {item.short_description && (
+                  <p className="similar-cases__desc">{item.short_description}</p>
+                )}
+              </div>
+            </Link>
+          ))}
         </div>
-      {/* </div> */}
+      </div>
     </section>
   );
 }

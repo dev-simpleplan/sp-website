@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useEffect, useState } from "react";
 import { getImageUrl } from "../getImageUrl";
+import { useVideoAutoPause } from "../../lib/useVideoAutoPause";
 
 const PLAY_ICON = (
   <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
@@ -42,6 +43,7 @@ function loadYouTubeIframeApi() {
 
 export default function HowThisShowsUp({ id, data }) {
   const iframeRef = useRef(null);
+  const wrapRef = useRef(null);
   const playerRef = useRef(null);
   const [started, setStarted] = useState(false);
 
@@ -64,6 +66,11 @@ export default function HowThisShowsUp({ id, data }) {
               // Reset to thumbnail + play button, same as CultureVideos.
               playerRef.current?.stopVideo?.();
               setStarted(false);
+            } else if (e.data === window.YT.PlayerState.PAUSED) {
+              // Paused (by the visitor or by scrolling away): bring the
+              // thumbnail back instead of leaving a frozen frame. The player
+              // keeps its position, so pressing play resumes from there.
+              setStarted(false);
             }
           },
         },
@@ -76,6 +83,12 @@ export default function HowThisShowsUp({ id, data }) {
       playerRef.current = null;
     };
   }, [videoId]);
+
+  // Scrolled out of view: pause (the PAUSED state above brings the thumbnail
+  // back). Coming back does not auto-play.
+  useVideoAutoPause(wrapRef, () => {
+    if (started) playerRef.current?.pauseVideo?.();
+  });
 
   const handlePlay = (e) => {
     e.preventDefault();
@@ -105,6 +118,7 @@ export default function HowThisShowsUp({ id, data }) {
 
           <div className="htsu-content">
             <div
+              ref={wrapRef}
               className={`htsu-video${started ? " is-playing" : ""}`}
               onClick={videoId ? handlePlay : undefined}
               role={videoId ? "button" : undefined}

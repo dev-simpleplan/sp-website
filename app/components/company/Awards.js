@@ -9,7 +9,7 @@ import AwardImage3 from "../images/clutch1.png"
 import AwardImage4 from "../images/clutch1.png"
 import AwardImage5 from "../images/clutch1.png"
 import AwardImage6 from "../images/clutch1.png"
-import { getImageUrl } from "../getImageUrl";
+import { getImageUrl, getImageAlt } from "../getImageUrl";
 
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3);
@@ -115,11 +115,11 @@ export default function AwardsTicker({ id, data, stats }) {
 
                         <div className="ticker-track" ref={tickerRef}>
                         {[...awards, ...awards].map((award, index) => (
-                            <div className="award-card" key={index}>
+                            <div className="award-card" key={index} aria-hidden={index >= awards.length ? "true" : undefined}>
                                 {award.image && (
                                     <img
                                         src={getImageUrl(award.image)}
-                                        alt={award?.title}
+                                        alt={getImageAlt(award.image, award?.award_title)}
                                         className="award-img"
                                     />
                                 )}
