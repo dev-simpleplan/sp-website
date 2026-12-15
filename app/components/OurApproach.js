@@ -31,10 +31,17 @@ const Card = ({ b }) => {
   // cta_link on scope-of-work items is a bare service slug (e.g.
   // "logo_and_visual"), not a full URL — build the internal
   // /service/[slug] route from it rather than using it as a raw href.
-  if (b.cta_link) {
+  // Normalise: trim, drop surrounding slashes and a stray "service/" prefix, so
+  // blank / "/" / whitespace values never produce a bare "/service/" link.
+  const serviceSlug = String(b.cta_link || "")
+    .trim()
+    .replace(/^\/+|\/+$/g, "")
+    .replace(/^service\//, "");
+
+  if (serviceSlug) {
     return (
       <Link
-        href={`/service/${b.cta_link}`}
+        href={`/service/${serviceSlug}`}
         className="block-box"
         draggable={false}
         onDragStart={(e) => e.preventDefault()}

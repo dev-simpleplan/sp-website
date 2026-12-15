@@ -2,6 +2,16 @@
 const nextConfig = {
   /* config options here */
 
+  // Safety net: stray links to routes that don't exist should land somewhere
+  // useful instead of a 404.
+  async redirects() {
+    return [
+      { source: "/service", destination: "/our-work", permanent: false },
+      { source: "/services", destination: "/our-work", permanent: false },
+      { source: "/contact-us", destination: "/contact", permanent: true },
+    ];
+  },
+
   async headers() {
     return [
       {
