@@ -83,7 +83,7 @@ export default function OffsitesRetreats({ id, data }) {
                 {tickerImages.map((image, index) => (
                   <div className="or-item" key={`${image.id}-${index}`}>
                     <img
-                      src={getImageUrl(image)}
+                      src={getImageUrl(image, undefined, 1400)}
                       alt=""
                       className="img"
                       draggable="false"

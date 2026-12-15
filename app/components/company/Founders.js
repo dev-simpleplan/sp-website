@@ -1,6 +1,6 @@
 "use client";
 import { useRef } from "react";
-import { getImageUrl } from "../getImageUrl";
+import { getImageUrl, getImageAlt } from "../getImageUrl";
 import useStickyHorizontalTrack from "../../hooks/useStickyHorizontalTrack";
 
 // Distinct classnames (founders-section, not your-brands-look) — this used
@@ -38,7 +38,7 @@ export default function Founders({ id, data }) {
                           <div className="ybf-img">
                             <img
                               src={getImageUrl(founder.founders_image)}
-                              alt={founder?.founders_name || "founder image"}
+                              alt={getImageAlt(founder.founders_image, founder?.founders_name || "Founder")}
                               className="img"
                             />
                           </div>

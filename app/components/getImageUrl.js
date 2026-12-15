@@ -1,4 +1,7 @@
-export const getImageUrl = (image, format) => {
+// `width` (optional, CSS px × device pixel ratio you want to support) asks the
+// image proxy to downscale big originals. Quality is preserved (no upscaling,
+// high-quality encode); omit it to get the untouched original.
+export const getImageUrl = (image, format, width) => {
   try {
     if (!image || typeof image.url !== "string" || image.url.trim() === "") {
       return "/fallback-image.jpg";
@@ -10,7 +13,9 @@ export const getImageUrl = (image, format) => {
     // browser/CDN never serves a stale copy of a re-uploaded image.
     const v = encodeURIComponent(image.updatedAt || image.hash || "");
     const proxy = (p) =>
-      `/api/image-proxy?path=${encodeURIComponent(p)}${v ? `&v=${v}` : ""}`;
+      `/api/image-proxy?path=${encodeURIComponent(p)}${v ? `&v=${v}` : ""}${
+        width ? `&w=${Math.round(width)}` : ""
+      }`;
 
     if (url.startsWith("/")) {
       // Proxy through our own https origin so the browser never has to
@@ -30,3 +35,12 @@ export const getImageUrl = (image, format) => {
     return "/fallback-image.jpg";
   }
 };
+
+// Always returns a string so React renders an alt attribute (an <img> with
+// alt={undefined} has NO alt at all, which screen readers read as the file
+// name). CMS alternativeText wins, then the given fallback; "" marks the
+// image as decorative.
+export const getImageAlt = (image, fallback = "") =>
+  (image && typeof image.alternativeText === "string" && image.alternativeText.trim()) ||
+  (typeof fallback === "string" ? fallback.trim() : "") ||
+  "";

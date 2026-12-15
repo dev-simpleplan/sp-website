@@ -16,11 +16,13 @@ export default function VideoAnimated({ id, data }) {
   // isPlaying: video is meant to be playing; otherwise thumbnail + play icon.
   const [started, setStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  // Sound is ON by default once the visitor presses play; this is the
+  // visitor's own mute choice (button next to play/pause).
+  const [muted, setMuted] = useState(false);
 
   const startedRef = useRef(false);
   const isPlayingRef = useRef(false);
-  const inViewRef = useRef(false);
-  const userPausedRef = useRef(false);
+  const mutedRef = useRef(false);
   const playedRef = useRef(false); // YouTube has reported "playing"
 
   // ===============================
@@ -40,8 +42,14 @@ export default function VideoAnimated({ id, data }) {
       )?.[1] || ""
     : "";
 
-  // Starts muted (always allowed to autoplay); sound is applied via the API.
-  const YT_SRC = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&modestbranding=1&rel=0&playsinline=1&enablejsapi=1`;
+  // The iframe is only mounted after the visitor presses play, so it may start
+  // WITH sound (user gesture + allow="autoplay"). Everything YouTube would draw
+  // on top of the picture is switched off here: controls=0 (control bar),
+  // disablekb (keyboard shortcuts), fs=0 (fullscreen button),
+  // iv_load_policy=3 (annotations), cc_load_policy=0 (captions), rel=0.
+  // The player UI lives inside a cross-origin iframe, so it can't be styled or
+  // hidden from our CSS/JS — these URL parameters are the supported way.
+  const YT_SRC = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0&loop=1&playlist=${videoId}&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&modestbranding=1&rel=0&playsinline=1&enablejsapi=1`;
 
   const postCmd = (func) => {
     iframeRef.current?.contentWindow?.postMessage(
@@ -59,14 +67,13 @@ export default function VideoAnimated({ id, data }) {
     setIsPlaying(v);
   };
 
-  // Sound only while the user is inside this section and it is playing.
+  // Applies the visitor's mute choice to the player.
   const applyAudio = () => {
-    postCmd(inViewRef.current && isPlayingRef.current ? "unMute" : "mute");
+    postCmd(mutedRef.current ? "mute" : "unMute");
   };
 
   // Play, or resume from the current timestamp.
   const resume = () => {
-    userPausedRef.current = false;
     setPlaying(true);
 
     if (!startedRef.current) {
@@ -79,14 +86,22 @@ export default function VideoAnimated({ id, data }) {
     applyAudio();
   };
 
+  // Pause in place and bring the thumbnail back (no frozen frame).
+  const pause = () => {
+    postCmd("pauseVideo");
+    setPlaying(false);
+  };
+
   const togglePlay = () => {
-    if (isPlayingRef.current) {
-      userPausedRef.current = true;
-      postCmd("pauseVideo");
-      setPlaying(false);
-    } else {
-      resume();
-    }
+    if (isPlayingRef.current) pause();
+    else resume();
+  };
+
+  const toggleMute = () => {
+    const next = !mutedRef.current;
+    mutedRef.current = next;
+    setMuted(next);
+    applyAudio();
   };
 
   const handleIframeLoad = () => {
@@ -128,6 +143,12 @@ export default function VideoAnimated({ id, data }) {
         playedRef.current = true;
         applyAudio();
       }
+      // Paused from inside the player (e.g. a browser media key): keep our
+      // state — and the thumbnail — in sync. (State 0 "ended" is ignored on
+      // purpose: the video loops, so it restarts straight away.)
+      if (state === 2 && isPlayingRef.current && playedRef.current) {
+        setPlaying(false);
+      }
     };
 
     window.addEventListener("message", onMessage);
@@ -136,9 +157,18 @@ export default function VideoAnimated({ id, data }) {
     const retry = setInterval(() => {
       tries += 1;
 
-      if (playedRef.current || tries > 20 || userPausedRef.current) {
+      if (playedRef.current || tries > 20 || !isPlayingRef.current) {
         clearInterval(retry);
         return;
+      }
+
+      // Still not playing after ~5s — most likely the browser refused to
+      // start it with sound (strict autoplay rules, e.g. Safari): fall back to
+      // muted playback so the video still plays;
+      // the visitor can turn sound on with the speaker button.
+      if (tries === 14 && !mutedRef.current) {
+        mutedRef.current = true;
+        setMuted(true);
       }
 
       if (isPlayingRef.current) {
@@ -203,26 +233,15 @@ export default function VideoAnimated({ id, data }) {
       return () => ctx.revert();
     });
 
+    // Leaving the section pauses the video (and brings the thumbnail back).
+    // Coming back does NOT auto-play: the visitor presses play again.
     const audioTrigger = ScrollTrigger.create({
       trigger: sectionRef.current,
       start: "top 70%",
       end: "bottom 30%",
       onToggle: (self) => {
-        inViewRef.current = self.isActive;
-
-        if (!startedRef.current) return;
-
-        if (self.isActive) {
-          // Coming back: continue from the same timestamp unless the user
-          // paused it themselves.
-          if (!userPausedRef.current) resume();
-        } else {
-          applyAudio();
-          // Leaving without pausing: pause in place and show the thumbnail.
-          if (isPlayingRef.current) {
-            postCmd("pauseVideo");
-            setPlaying(false);
-          }
+        if (!self.isActive && startedRef.current && isPlayingRef.current) {
+          pause();
         }
       },
     });
@@ -247,6 +266,7 @@ export default function VideoAnimated({ id, data }) {
             data-hide-side-rails
             ref={innerRef}
             className="va-inner"
+            onClick={videoId ? togglePlay : undefined}
             style={
               thumbnail
                 ? {
@@ -294,30 +314,59 @@ export default function VideoAnimated({ id, data }) {
               />
             )}
 
-            <button
-              className="va-play-btn"
-              onClick={togglePlay}
-              aria-label={isPlaying ? "Pause" : "Play"}
-            >
-              {isPlaying ? (
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
+            <div className="va-controls" onClick={(e) => e.stopPropagation()}>
+              {started && (
+                <button
+                  type="button"
+                  className="va-ctrl-btn"
+                  onClick={toggleMute}
+                  aria-label={muted ? "Unmute" : "Mute"}
+                  aria-pressed={muted}
                 >
-                  <rect x="6" y="4" width="4" height="16" rx="1" />
-                  <rect x="14" y="4" width="4" height="16" rx="1" />
-                </svg>
-              ) : (
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M8 5v14l11-7z" />
-                </svg>
+                  {muted ? (
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M3 9v6h4l5 4V5L7 9H3z" />
+                      <path
+                        d="M16 9l5 6M21 9l-5 6"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M3 9v6h4l5 4V5L7 9H3z" />
+                      <path
+                        d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                    </svg>
+                  )}
+                </button>
               )}
-            </button>
+
+              <button
+                type="button"
+                className="va-ctrl-btn va-play-btn"
+                onClick={togglePlay}
+                aria-label={isPlaying ? "Pause" : "Play"}
+              >
+                {isPlaying ? (
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="6" y="4" width="4" height="16" rx="1" />
+                    <rect x="14" y="4" width="4" height="16" rx="1" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </div>

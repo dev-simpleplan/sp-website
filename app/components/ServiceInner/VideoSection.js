@@ -155,10 +155,10 @@ function VideoBlock({ section }) {
         if (!startedRef.current) return;
 
         if (self.isActive) {
-          // Coming back: autoplay from the same timestamp, unless the user
-          // paused it themselves or it already finished.
-          if (!userPausedRef.current && !endedRef.current) resume();
-          else applyAudio();
+          // Coming back: do NOT auto-play. The thumbnail + play button stay
+          // until the visitor presses play (then it resumes from the same
+          // timestamp).
+          applyAudio();
         } else {
           applyAudio();
           if (!showThumbRef.current && !userPausedRef.current) autoPause();
@@ -213,7 +213,10 @@ function VideoBlock({ section }) {
         applyAudio();
       } else if (state === 2) {
         // Only a pause after real playback, not made by us, is the user's.
-        if (playedRef.current && !isOurPause()) userPausedRef.current = true;
+        if (playedRef.current && !isOurPause()) {
+          userPausedRef.current = true;
+          setThumb(true); // thumbnail back instead of a frozen frame
+        }
       } else if (state === 0) {
         endedRef.current = true;
         setThumb(true);
@@ -270,6 +273,7 @@ function VideoBlock({ section }) {
     // Ignore the pause event fired right before "ended".
     if (videoRef.current?.ended) return;
     userPausedRef.current = true;
+    setThumb(true); // thumbnail back instead of a frozen frame
   };
 
   const handleIframeLoad = () => {

@@ -11,6 +11,7 @@ import AnimationProvider from "./components/AnimationProvider"
 import SideRailVisibilityWatcher from "./components/SideRailVisibilityWatcher";
 import ExternalLinks from "./components/ExternalLinks";
 import SelectionColorWatcher from "./components/SelectionColorWatcher";
+import NoWidowText from "./components/NoWidowText";
 import { PreFooterProvider } from "./context/PreFooterContext";
 
 const aspekta = localFont({
@@ -50,6 +51,7 @@ export default function RootLayout({ children }) {
         <ExternalLinks />
         <SideRailVisibilityWatcher />
         <SelectionColorWatcher />
+        <NoWidowText />
         <Header />
         {/* <LenisProvider><main><AnimationProvider />{children}</main></LenisProvider> */}
         <PreFooterProvider>

@@ -639,3 +639,17 @@ section.open-position .op-list.gap-left {
   line-height: 110%;
   text-transform: capitalize;
 }
+
+/* Avoid single-word last lines where the browser supports it (JS: NoWidowText). */
+p,
+li,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+blockquote,
+figcaption {
+  text-wrap: pretty;
+}

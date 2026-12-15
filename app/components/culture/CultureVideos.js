@@ -4,6 +4,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import { watchPointerOnScroll } from "../../lib/pointerOnScroll";
 import { getImageUrl } from "../getImageUrl";
+import { useVideoAutoPause } from "../../lib/useVideoAutoPause";
 
 const PLAY_ICON = (
   <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
@@ -66,6 +67,7 @@ function loadYouTubeIframeApi() {
 // "watch the full video" text link and isn't necessarily the same URL.
 function VideoCard({ v }) {
   const iframeRef = useRef(null);
+  const wrapRef = useRef(null);
   const playerRef = useRef(null);
   const [started, setStarted] = useState(false);
 
@@ -86,6 +88,10 @@ function VideoCard({ v }) {
               // Reset to thumbnail + play button, same as ServiceBanner.
               playerRef.current?.stopVideo?.();
               setStarted(false);
+            } else if (e.data === window.YT.PlayerState.PAUSED) {
+              // Paused (by the visitor or by scrolling away): thumbnail back,
+              // position kept so play resumes from there.
+              setStarted(false);
             }
           },
         },
@@ -99,6 +105,11 @@ function VideoCard({ v }) {
     };
   }, [videoId]);
 
+  // Scrolled out of view: pause; coming back does not auto-play.
+  useVideoAutoPause(wrapRef, () => {
+    if (started) playerRef.current?.pauseVideo?.();
+  });
+
   const handlePlay = (e) => {
     e.preventDefault();
     if (!videoId) return;
@@ -108,7 +119,7 @@ function VideoCard({ v }) {
 
   return (
     <div className="video-card">
-      <div className="video-card-media">
+      <div ref={wrapRef} className="video-card-media">
         {videoId && (
           <iframe
             ref={iframeRef}

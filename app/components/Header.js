@@ -383,7 +383,7 @@ useEffect(() => {
 >
   <div className={styles.spHeaderInner}>
       <div className={styles.spHeaderBar} ref={headerBarRef}>
-  <Link href="/" className={styles.spLogo}>
+  <Link href="/" className={styles.spLogo} aria-label="SimplePlan Media – Home">
     <img
       src={logoSrc}
       alt="SimplePlan Logo"
@@ -617,7 +617,7 @@ useEffect(() => {
         }`}
       >
         <div className={styles.spMobileHeader}>
-          <Link href="/" className={styles.spLogo} onClick={closeMobileMenu}>
+          <Link href="/" className={styles.spLogo} onClick={closeMobileMenu} aria-label="SimplePlan Media – Home">
             <img
               src={logoSrc}
               alt="SimplePlan Logo"

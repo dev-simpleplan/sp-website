@@ -47,7 +47,7 @@ export default function TestimonialSection({ id, data, showReviewStars = false }
                     {t.user_image?.url && (
                       <div className="author-img">
                         <img
-                          src={getImageUrl(t.user_image)}
+                          src={getImageUrl(t.user_image, undefined, 240)}
                           alt={t.user_name}
                           className="img"
                         />

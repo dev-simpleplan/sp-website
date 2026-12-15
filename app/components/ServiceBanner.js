@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getImageUrl } from "./getImageUrl";
 import styles from "./service-outer.module.css";
+import { useVideoAutoPause } from "../lib/useVideoAutoPause";
 
 const PLAY_ICON = (
   <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
@@ -39,6 +40,7 @@ function loadYouTubeIframeApi() {
 
 export default function ServiceBanner({ data , id }) {
   const iframeRef = useRef(null);
+  const wrapRef = useRef(null);
   const playerRef = useRef(null);
   const videoRef = useRef(null);
   const [started, setStarted] = useState(false);
@@ -93,6 +95,10 @@ export default function ServiceBanner({ data , id }) {
               // without touching the DOM node — safe to call repeatedly.
               playerRef.current?.stopVideo?.();
               setStarted(false); // back to default: thumbnail + play button
+            } else if (e.data === window.YT.PlayerState.PAUSED) {
+              // Paused (by the visitor or by scrolling away): thumbnail back,
+              // position kept so play resumes from there.
+              setStarted(false);
             }
           },
         },
@@ -105,6 +111,13 @@ export default function ServiceBanner({ data , id }) {
       playerRef.current = null;
     };
   }, [videoId]);
+
+  // Scrolled out of view: pause; coming back does not auto-play.
+  useVideoAutoPause(wrapRef, () => {
+    if (!started) return;
+    if (isFile) videoRef.current?.pause();
+    else playerRef.current?.pauseVideo?.();
+  });
 
   function handlePlayClick() {
     setStarted(true); // hides thumbnail + play button immediately
@@ -156,7 +169,7 @@ export default function ServiceBanner({ data , id }) {
             </Link>
           </div>
 
-          <div className={styles.spVideoWrap}>
+          <div ref={wrapRef} className={styles.spVideoWrap}>
             {/* YouTube */}
             {videoId && (
               <iframe
@@ -180,6 +193,10 @@ export default function ServiceBanner({ data , id }) {
                 className={styles.spVideoIframe}
                 style={{ objectFit: "cover" }}
                 onPlay={() => setStarted(true)}
+                onPause={() => {
+                  // paused (not just ended): thumbnail back, position kept
+                  if (!videoRef.current?.ended) setStarted(false);
+                }}
                 onEnded={handleFileEnded}
                 title={title || "Showreel"}
               />
