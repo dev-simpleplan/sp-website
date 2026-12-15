@@ -51,6 +51,8 @@ export default async function WorkInnerPage({ params }) {
         <p className="work-inner__short-desc">{workData?.short_description}</p>
       </section> */}
 
+      {workData?.title && <h1 className="sr-only">{workData.title}</h1>}
+
       <div 
         className="work-inner-in" 
         id={slug} 

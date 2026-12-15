@@ -256,9 +256,9 @@ export default function C14({ id, data }) {
             >
               {/* Column Heading */}
               {heading && (
-                <h5 className="work-c14__heading" style={titleStyle}>
+                <h2 className="work-c14__heading" style={titleStyle}>
                   {getText(heading)}
-                </h5>
+                </h2>
               )}
 
               {/* Result / Stats Column */}

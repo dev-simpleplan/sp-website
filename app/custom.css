@@ -318,7 +318,7 @@
   background-color: var(--sp-red);
 }
 
-.service-we-are-proud .wap-text h5 {
+.service-we-are-proud .wap-text h3 {
   font-family: var(--font-aspekta);
   letter-spacing: -0.02em;
   text-transform: uppercase;
@@ -413,7 +413,7 @@
   border-right: none;
 }
 
-.our-approach .block-box h4 {
+.our-approach .block-box h3 {
   font-family: var(--font-aspekta);
   font-size: 24px;
   font-weight: 500;
@@ -512,7 +512,7 @@
 }
 
 /* number */
-.counter-block h2 {
+.counter-block .counter-num {
   font-family: var(--newsreader);
   font-style: italic;
   font-weight: 300;
@@ -540,14 +540,14 @@
 }
 
 /* stagger per block */
-.counter-block:nth-child(1) h2,
+.counter-block:nth-child(1) .counter-num,
 .counter-block:nth-child(1) p {
   animation-delay: 0s;
   /* max-width: 150px; */
   width: max-content;
 }
 
-.counter-block:nth-child(2) h2,
+.counter-block:nth-child(2) .counter-num,
 .counter-block:nth-child(2) p {
   animation-delay: 0.25s;
   /* margin: 0 auto; */
@@ -555,7 +555,7 @@
   width: max-content;
 }
 
-.counter-block:nth-child(3) h2,
+.counter-block:nth-child(3) .counter-num,
 .counter-block:nth-child(3) p {
   animation-delay: 0.5s;
   /* margin-left: auto; */
@@ -1017,7 +1017,7 @@
   justify-content: space-between;
 }
 
-.we-are-proud .wap-text h5 {
+.we-are-proud .wap-text h3 {
   font-family: var(--font-aspekta);
   font-size: 28px;
   line-height: 95%;
@@ -1093,8 +1093,8 @@
   justify-content: space-between;
 }
 
-.we-are-proud-company .wap-text h5,
-.we-are-proud-company-card .wap-text h5 {
+.we-are-proud-company .wap-text h3,
+.we-are-proud-company-card .wap-text h3 {
   font-family: var(--font-aspekta);
   font-size: 28px;
   line-height: 95%;

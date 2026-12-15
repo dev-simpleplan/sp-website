@@ -150,6 +150,8 @@ export default function CompanyBanner({ id, data, loading }) {
           />
         )}
 
+        {title && <h1 className="sr-only">{title}</h1>}
+
         {/* Uncomment if your design includes these */}
         {/* 
         <div className="company-banner-content">
