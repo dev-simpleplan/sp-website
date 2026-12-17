@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 
 // Sidebar form on the blog inner page. Posts to /api/blog-contact, which saves
 // into Strapi's blog-inner-contact-forms. Input `name`s must match the Strapi
-// fields: name, phone_number, email, service_requirements.
+// fields: name, phone_number, email, service_requirements (blog_page_link is
+// added on submit).
 export default function BlogContactForm() {
   const router = useRouter();
   const sending = useRef(false); // blocks a second submit before React re-renders
@@ -25,7 +26,11 @@ export default function BlogContactForm() {
       const res = await fetch("/api/blog-contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))),
+        body: JSON.stringify({
+          ...Object.fromEntries(new FormData(e.currentTarget)),
+          // The blog post the visitor filled this in on (no query string / hash).
+          blog_page_link: window.location.origin + window.location.pathname,
+        }),
       });
       const result = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(result.error || "Something went wrong");

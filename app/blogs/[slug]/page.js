@@ -358,18 +358,21 @@ export default function BlogPostPage() {
     const el = sidebarRef.current;
     if (!el) return undefined;
 
-    // Same 992px breakpoint and offsets as `.blog-post-sidebar` in
-    // blogStyle.css (95px, or 24px while the header is hidden) — below 992px
-    // the sidebar isn't sticky.
+    // "Stuck" = the sidebar has reached its sticky offset (95px, see
+    // `.blog-post-sidebar` in blogStyle.css; below 992px it isn't sticky).
+    // It's measured from the layout row the sidebar sits in, NOT from the
+    // sidebar itself: while the header slides in/out the sidebar animates
+    // between 95px and 24px, and reading its own position mid-slide made the
+    // TOC flip open and shut. The layout row only moves with scrolling, so
+    // the result no longer depends on the header.
     const desktop = window.matchMedia("(min-width: 992px)");
-    const root = document.documentElement;
+    const row = el.parentElement;
     let wasStuck = false;
     let frame = null;
 
     const check = () => {
       frame = null;
-      const stickyTop = root.hasAttribute("data-header-hidden") ? 24 : 95;
-      const stuck = desktop.matches && el.getBoundingClientRect().top <= stickyTop + 1;
+      const stuck = desktop.matches && row.getBoundingClientRect().top <= 96;
       if (stuck === wasStuck) return;
       wasStuck = stuck;
       if (!tocTouched.current) setTocOpen(!stuck);
@@ -378,15 +381,10 @@ export default function BlogPostPage() {
       if (frame === null) frame = requestAnimationFrame(check);
     };
 
-    // The header showing/hiding changes where the sidebar sticks.
-    const observer = new MutationObserver(onScroll);
-    observer.observe(root, { attributes: true, attributeFilter: ["data-header-hidden"] });
-
     check();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
-      observer.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frame !== null) cancelAnimationFrame(frame);

@@ -1,14 +1,14 @@
 // app/api/blog-contact/route.js
 // Saves the blog inner page's sidebar form into Strapi's
 // blog-inner-contact-forms collection (fields: name, phone_number, email,
-// service_requirements). Separate from /api/contact (Form-details): no
+// service_requirements, blog_page_link). Separate from /api/contact (Form-details): no
 // form_type, no file upload. The token stays on the server — the browser only
 // ever talks to this route.
 const STRAPI = process.env.STRAPI_URL || "http://72.61.235.119:1337";
 const TOKEN = process.env.BLOG_CONTACT_API_TOKEN;
 
 // Server-side limits (the browser's own checks can be bypassed).
-const MAX = { name: 100, phone_number: 20, email: 254, service_requirements: 2000 };
+const MAX = { name: 100, phone_number: 20, email: 254, service_requirements: 2000, blog_page_link: 500 };
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
 const PHONE_RE = /^\+?[0-9\s-]{6,20}$/;
 
@@ -32,6 +32,7 @@ export async function POST(request) {
     phone_number: get("phone_number"),
     email: get("email"),
     service_requirements: get("service_requirements"),
+    blog_page_link: get("blog_page_link"),
   };
 
   if (Object.values(data).some((value) => !value)) {
@@ -41,6 +42,14 @@ export async function POST(request) {
     if (data[key].length > max) {
       return Response.json({ error: "One of the fields is too long" }, { status: 400 });
     }
+  }
+  // The page the form was sent from. It comes from the browser, so only accept
+  // a plain http(s) address (no javascript:, data: etc.).
+  try {
+    const url = new URL(data.blog_page_link);
+    if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("scheme");
+  } catch {
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
   if (!EMAIL_RE.test(data.email)) {
     return Response.json({ error: "Please enter a valid email" }, { status: 400 });
