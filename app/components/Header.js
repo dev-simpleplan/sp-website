@@ -320,6 +320,15 @@ useEffect(() => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isAnyMenuOpen]);
 
+  // Let the rest of the page know when the header is slid out of view, so
+  // sticky elements (e.g. the blog sidebar) can move up into the free space
+  // and come back down with the header. Read as `html[data-header-hidden]`.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.toggleAttribute("data-header-hidden", isInStickySection || isHiddenByScroll);
+    return () => root.removeAttribute("data-header-hidden");
+  }, [isInStickySection, isHiddenByScroll]);
+
   // Lock page scroll while the mobile menu overlay is open
   useEffect(() => {
     document.body.style.overflow = isMobileMenuOpen ? "hidden" : "";
