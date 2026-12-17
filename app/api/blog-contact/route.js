@@ -87,6 +87,19 @@ export async function POST(request) {
       return Response.json({ error: "Submission failed" }, { status: 502 });
     }
 
+        // Google Sheet + email. The lead is already in Strapi, so a failure here is only logged.
+    try {
+      const gs = await fetch(process.env.GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ ...data, secret: process.env.GOOGLE_SCRIPT_SECRET }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const out = await gs.json();
+      if (!out.ok) console.error("Sheet/email error:", out);
+    } catch (err) {
+      console.error("Sheet/email error:", err);
+    }
+
     return Response.json({ success: true });
   } catch (error) {
     console.error("blog-contact route error:", error);
