@@ -1,7 +1,8 @@
 "use client";
 
 import Loader from "../../components/Loader";
-import { useEffect, useMemo, useState } from "react";
+import BlogContactForm from "../../components/BlogContactForm";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import axios from "axios";
 import Link from "next/link";
@@ -340,6 +341,63 @@ export default function BlogPostPage() {
     target.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  // TOC accordion. It starts open and closes by itself (to a "+" header) the
+  // moment the sidebar reaches the top of the screen and sticks there, so it
+  // doesn't cover the article; it reopens when the sidebar unsticks. Once the
+  // reader opens/closes it manually, we stop auto-toggling it.
+  const [tocOpen, setTocOpen] = useState(true);
+  const sidebarRef = useRef(null);
+  const tocTouched = useRef(false);
+
+  useEffect(() => {
+    tocTouched.current = false;
+    setTocOpen(true);
+  }, [slug]);
+
+  useEffect(() => {
+    const el = sidebarRef.current;
+    if (!el) return undefined;
+
+    // Same 992px breakpoint and offsets as `.blog-post-sidebar` in
+    // blogStyle.css (95px, or 24px while the header is hidden) — below 992px
+    // the sidebar isn't sticky.
+    const desktop = window.matchMedia("(min-width: 992px)");
+    const root = document.documentElement;
+    let wasStuck = false;
+    let frame = null;
+
+    const check = () => {
+      frame = null;
+      const stickyTop = root.hasAttribute("data-header-hidden") ? 24 : 95;
+      const stuck = desktop.matches && el.getBoundingClientRect().top <= stickyTop + 1;
+      if (stuck === wasStuck) return;
+      wasStuck = stuck;
+      if (!tocTouched.current) setTocOpen(!stuck);
+    };
+    const onScroll = () => {
+      if (frame === null) frame = requestAnimationFrame(check);
+    };
+
+    // The header showing/hiding changes where the sidebar sticks.
+    const observer = new MutationObserver(onScroll);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-header-hidden"] });
+
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
+  }, [post]);
+
+  const toggleToc = () => {
+    tocTouched.current = true;
+    setTocOpen((open) => !open);
+  };
+
   const handleShare = async () => {
     const url = typeof window !== "undefined" ? window.location.href : "";
     if (!url) return;
@@ -448,22 +506,33 @@ export default function BlogPostPage() {
           </div>
         </div>
 
-        <aside className="blog-post-sidebar">
+        <aside className="blog-post-sidebar" ref={sidebarRef}>
           {tocItems.length > 0 && (
-            <div className="blog-post-toc">
-              <p className="blog-post-toc-title">{tocTitle.toUpperCase()}</p>
-              <ul>
-                {tocItems.map((item) => (
-                  <li key={item.id}>
-                    <a
-                      href={`#${item.anchor_id}`}
-                      onClick={(e) => handleTocClick(e, item.anchor_id)}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+            <div className={`blog-post-toc${tocOpen ? " is-open" : ""}`}>
+              <button
+                type="button"
+                className="blog-post-toc-toggle"
+                aria-expanded={tocOpen}
+                aria-controls="blog-post-toc-panel"
+                onClick={toggleToc}
+              >
+                <span className="blog-post-toc-title">{tocTitle.toUpperCase()}</span>
+                <span className="blog-post-toc-icon" aria-hidden="true" />
+              </button>
+              <div className="blog-post-toc-panel" id="blog-post-toc-panel">
+                <ul>
+                  {tocItems.map((item) => (
+                    <li key={item.id}>
+                      <a
+                        href={`#${item.anchor_id}`}
+                        onClick={(e) => handleTocClick(e, item.anchor_id)}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           )}
 
@@ -476,6 +545,8 @@ export default function BlogPostPage() {
               />
             </svg>
           </button>
+
+          <BlogContactForm />
         </aside>
       </div>
 
