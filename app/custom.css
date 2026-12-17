@@ -4164,3 +4164,7 @@ a.custom-btn.cta {
 .catch-up-in.gap-left {
   padding-right: 0;
 }
+/* Service-page video: the whole poster is clickable until playback starts. */
+.htsu-video[role="button"]:not(.is-playing) {
+  cursor: pointer;
+}
