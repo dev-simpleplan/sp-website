@@ -75,11 +75,15 @@ export default function BlogContactForm() {
             id={id("phone")}
             name="phone_number"
             type="tel"
+            inputMode="numeric"
             autoComplete="tel"
-            placeholder="+91 98765 43210"
-            pattern="\+?[0-9\s\-]{6,20}"
-            title="Please enter a valid phone number"
-            maxLength={20}
+            placeholder="9876543210"
+            pattern="[0-9]{6,15}"
+            title="Please enter a valid phone number (digits only)"
+            maxLength={15}
+            onInput={(e) => {
+              e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "");
+            }}
             required
           />
         </div>
