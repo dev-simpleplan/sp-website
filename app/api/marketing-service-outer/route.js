@@ -1,3 +1,5 @@
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
+
 // app/api/marketing-service-outer/route.js
 // Proxies the Marketing service-outer page's data — same pattern as
 // app/api/branding-service-outer/route.js.
@@ -28,7 +30,7 @@ export async function GET() {
     }
 
     const data = await res.json();
-    return Response.json(data);
+    return Response.json(data, { headers: PUBLIC_API_CACHE });
   } catch (error) {
     console.error("marketing-service-outer route error:", error);
     return Response.json({ error: "Internal server error" }, { status: 500 });

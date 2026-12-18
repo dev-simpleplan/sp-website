@@ -1,3 +1,5 @@
+import { PUBLIC_API_CACHE } from "../../../lib/cache-headers";
+
 // app/api/blog-posts/[slug]/route.js
 // Proxies a single blog post by slug for the /blogs/[slug] inner page —
 // same shape as app/api/service/[slug]/route.js.
@@ -41,7 +43,7 @@ export async function GET(request, { params }) {
       return Response.json({ error: "Blog post not found" }, { status: 404 });
     }
 
-    return Response.json({ data: entry });
+    return Response.json({ data: entry }, { headers: PUBLIC_API_CACHE });
   } catch (error) {
     console.error(`blog-posts/[slug] route error for "${slug}":`, error);
     return Response.json({ error: "Internal server error" }, { status: 500 });

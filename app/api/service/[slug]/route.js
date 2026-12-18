@@ -2,6 +2,7 @@ import {
   SERVICE_INNER_POPULATE_QUERY,
   STRAPI_BASE_URL,
 } from "../../../lib/service-config";
+import { PUBLIC_API_CACHE } from "../../../lib/cache-headers";
 
 export async function GET(request, { params }) {
   const { slug } = await params;
@@ -26,7 +27,7 @@ export async function GET(request, { params }) {
       return Response.json({ error: "Service not found" }, { status: 404 });
     }
 
-    return Response.json({ data: entry });
+    return Response.json({ data: entry }, { headers: PUBLIC_API_CACHE });
   } catch (error) {
     console.error(`service route error for "${slug}":`, error);
     return Response.json({ error: "Internal server error" }, { status: 500 });

@@ -1,5 +1,6 @@
 // app/api/work-inner/route.js
 import { STRAPI_BASE_URL, WORK_INNER_POPULATE_QUERY } from "../../lib/work";
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -28,7 +29,7 @@ export async function GET(request) {
     }
 
     const data = await res.json();
-    return Response.json(data);
+    return Response.json(data, { headers: PUBLIC_API_CACHE });
   } catch (error) {
     console.error("work-inner route error:", error);
     return Response.json({ error: "Internal server error" }, { status: 500 });

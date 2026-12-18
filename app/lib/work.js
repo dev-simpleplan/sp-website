@@ -25,7 +25,7 @@ export async function getAllWorkSlugs() {
   try {
     const res = await fetch(
       `${STRAPI_BASE_URL}/api/works?fields[0]=slug&fields[1]=title`,
-      { next: { revalidate: 60 } } // ISR: static at build, refreshed every 60s
+      { next: { revalidate: 300 } } // ISR: static at build, refreshed every 5 min
     );
 
     if (!res.ok) return [];
@@ -48,7 +48,7 @@ export async function getWorkBySlug(slug) {
       `${STRAPI_BASE_URL}/api/works?filters[slug][$eq]=${encodeURIComponent(
         slug
       )}&${WORK_INNER_POPULATE_QUERY}`,
-      { next: { revalidate: 60 } }
+      { next: { revalidate: 300 } }
     );
 
     if (!res.ok) return null;
@@ -72,7 +72,7 @@ export async function getSimilarWorks(currentSlug, currentCategories = [], count
       `${STRAPI_BASE_URL}/api/works?pagination[pageSize]=100` +
         "&fields[0]=slug&fields[1]=title&fields[2]=short_description" +
         "&populate[work_categories]=true&populate[featured_image]=true",
-      { next: { revalidate: 60 } }
+      { next: { revalidate: 300 } }
     );
     if (!res.ok) return [];
 

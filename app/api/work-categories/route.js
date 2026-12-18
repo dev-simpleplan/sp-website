@@ -1,3 +1,5 @@
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
+
 // app/api/work-categories/route.js
 
 export async function GET() {
@@ -13,7 +15,7 @@ export async function GET() {
       );
     }
 
-    return Response.json(await res.json());
+    return Response.json(await res.json(), { headers: PUBLIC_API_CACHE });
   } catch (error) {
     console.error("work-categories route error:", error);
     return Response.json({ error: "Internal server error" }, { status: 500 });
