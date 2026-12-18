@@ -236,6 +236,8 @@ function ContactForm({ tab }) {
     // form_type values must match the enumeration in Strapi's form-details.
     const fd = new FormData();
     fd.set("form_type", FORM_TYPES[tab]);
+    // Which page the enquiry came from (saved to Strapi + sent to sheet/email).
+    fd.set("page_link", window.location.href);
     fd.set("name", name);
     fd.set("email", email);
     fd.set("phone_number", `${country.dial} ${phone}`.trim());

@@ -43,6 +43,8 @@ export default function Partnership({ id, data }) {
 
     const fd = new FormData();
     fd.set("form_type", "contact");
+    // Which page the enquiry came from (saved to Strapi + sent to sheet/email).
+    fd.set("page_link", window.location.href);
     fd.set("name", name);
     fd.set("email", email);
     fd.set("phone_number", `${country.dial} ${phone}`.trim());
