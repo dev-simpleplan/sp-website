@@ -1,3 +1,5 @@
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
+
 // app/api/blog-posts/route.js
 // Proxies the full "All Blogs" listing used by the /blogs page's grid +
 // category filter — same pattern as the other page routes. Deliberately
@@ -25,7 +27,7 @@ export async function GET() {
     }
 
     const data = await res.json();
-    return Response.json(data);
+    return Response.json(data, { headers: PUBLIC_API_CACHE });
   } catch (error) {
     console.error("blog-posts route error:", error);
     return Response.json({ error: "Internal server error" }, { status: 500 });

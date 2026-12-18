@@ -1,3 +1,5 @@
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
+
 // app/api/contact-us/route.js
 // Proxies the Contact Us page's content — same pattern as the other page
 // routes.
@@ -22,7 +24,7 @@ export async function GET() {
     }
 
     const data = await res.json();
-    return Response.json(data);
+    return Response.json(data, { headers: PUBLIC_API_CACHE });
   } catch (error) {
     console.error("contact-us route error:", error);
     return Response.json({ error: "Internal server error" }, { status: 500 });

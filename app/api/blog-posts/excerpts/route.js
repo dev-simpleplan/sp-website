@@ -4,6 +4,7 @@
 // since populating blog_inner_page_contents for every post is slow on Strapi.
 
 import { getFirstParagraph } from "../../../blogs/getFirstParagraph";
+import { PUBLIC_API_CACHE } from "../../../lib/cache-headers";
 
 const STRAPI_BASE_URL = "http://72.61.235.119:1337";
 const MAX_SLUGS = 50;
@@ -43,7 +44,7 @@ export async function GET(request) {
     for (const post of payload?.data || []) {
       if (post?.slug) data[post.slug] = getFirstParagraph(post);
     }
-    return Response.json({ data });
+    return Response.json({ data }, { headers: PUBLIC_API_CACHE });
   } catch (error) {
     console.error("blog-posts/excerpts route error:", error);
     return Response.json({ error: "Internal server error" }, { status: 500 });

@@ -12,7 +12,7 @@ import "../work-inner.css";
 
 
 // Tells Next.js which slugs exist so it can pre-render a page for each
-// one at build time (ISR keeps this list fresh via revalidate: 60).
+// one at build time (ISR keeps this list fresh via revalidate: 300).
 export async function generateStaticParams() {
   const works = await getAllWorkSlugs();
   return works.map((work) => ({ slug: work.slug }));

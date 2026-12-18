@@ -1,3 +1,5 @@
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
+
 // app/api/blog/route.js
 // Proxies the "blog" single-type — its featured_blogs and our_newsletter
 // sections — same pattern as the other page routes (home-page, company,
@@ -23,7 +25,7 @@ export async function GET() {
     }
 
     const data = await res.json();
-    return Response.json(data);
+    return Response.json(data, { headers: PUBLIC_API_CACHE });
   } catch (error) {
     console.error("blog route error:", error);
     return Response.json({ error: "Internal server error" }, { status: 500 });
