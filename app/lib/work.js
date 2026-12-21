@@ -15,6 +15,7 @@ export const WORK_INNER_POPULATE_QUERY = [
   "populate[work_inner][on][shared.c4][populate][boxes][populate]=*",
   "populate[own_story][populate]=*",
   "populate[pre_footer][populate]=*",
+  "populate[seo_details][populate]=*",
   "populate[work_categories]=true",
 ].join("&");
 

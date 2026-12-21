@@ -9,6 +9,7 @@ import workComponentMap from "../../components/work-inner/work-component-map";
 import WorkInnerEffects from "../../components/work-inner/WorkInnerEffects";
 import { getAllWorkSlugs, getSimilarWorks, getWorkBySlug } from "../../lib/work";
 import "../work-inner.css";
+import { getSeoMetadata } from "../../lib/seo";
 
 
 // Tells Next.js which slugs exist so it can pre-render a page for each
@@ -25,9 +26,7 @@ export async function generateMetadata({ params }) {
   const works = await getAllWorkSlugs();
   const match = works.find((work) => work.slug === slug);
 
-  return {
-    title: match?.title || "Our Work",
-  };
+  return getSeoMetadata("works", { slug, fallback: { title: match?.title || "Our Work" } });
 }
 
 export default async function WorkInnerPage({ params }) {
