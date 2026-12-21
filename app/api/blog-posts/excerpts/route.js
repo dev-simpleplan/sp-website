@@ -3,8 +3,8 @@
 // param. The /blogs page calls this only for the cards currently on screen,
 // since populating blog_inner_page_contents for every post is slow on Strapi.
 
-import { getFirstParagraph } from "../../../blogs/getFirstParagraph";
-import { PUBLIC_API_CACHE } from "../../../lib/cache-headers";
+import { getFirstParagraph } from "../../../(main)/blogs/getFirstParagraph";
+import { PUBLIC_API_CACHE } from "../../../_shared/lib/cache-headers";
 
 const STRAPI_BASE_URL = "http://72.61.235.119:1337";
 const MAX_SLUGS = 50;

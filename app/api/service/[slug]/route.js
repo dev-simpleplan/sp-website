@@ -1,8 +1,8 @@
 import {
   SERVICE_INNER_POPULATE_QUERY,
   STRAPI_BASE_URL,
-} from "../../../lib/service-config";
-import { PUBLIC_API_CACHE } from "../../../lib/cache-headers";
+} from "../../../(main)/lib/service-config";
+import { PUBLIC_API_CACHE } from "../../../_shared/lib/cache-headers";
 
 export async function GET(request, { params }) {
   const { slug } = await params;

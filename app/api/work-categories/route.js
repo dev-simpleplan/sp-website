@@ -1,4 +1,4 @@
-import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
+import { PUBLIC_API_CACHE } from "../../_shared/lib/cache-headers";
 
 // app/api/work-categories/route.js
 

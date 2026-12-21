@@ -1,6 +1,6 @@
 // app/api/work-inner/route.js
-import { STRAPI_BASE_URL, WORK_INNER_POPULATE_QUERY } from "../../lib/work";
-import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
+import { STRAPI_BASE_URL, WORK_INNER_POPULATE_QUERY } from "../../(main)/lib/work";
+import { PUBLIC_API_CACHE } from "../../_shared/lib/cache-headers";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
