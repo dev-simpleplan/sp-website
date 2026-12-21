@@ -5,7 +5,7 @@ import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
 export async function GET() {
   try {
     const res = await fetch(
-      "http://72.61.235.119:1337/api/our-work?populate[work_banner][populate][featured_work][populate]=*&populate[work_banner][populate]=",
+      "http://72.61.235.119:1337/api/our-work?populate[work_banner][populate][featured_work][populate]=*&populate[work_banner][populate]=&populate[seo_details][populate]=*",
       {
         headers: {
           Authorization: `Bearer ${process.env.STRAPI_TOKEN}`,

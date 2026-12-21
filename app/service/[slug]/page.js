@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import ServicePageTemplate from "../../components/templates/ServicePageTemplate";
 import { getAllServiceSlugs } from "../../lib/service-config";
+import { getSeoMetadata } from "../../lib/seo";
 
 export const dynamicParams = true; // allow slugs not in generateStaticParams (e.g. newly added in Strapi) to still render on-demand
 
@@ -15,9 +16,7 @@ export async function generateMetadata({ params }) {
   const services = await getAllServiceSlugs();
   const match = services.find((s) => s.slug === slug);
 
-  return {
-    title: match?.title ? `${match.title} — sp-website` : "Service — sp-website",
-  };
+  return getSeoMetadata("services", { slug, fallback: { title: match?.title ? `${match.title} — sp-website` : "Service — sp-website" } });
 }
 
 export default async function ServiceBySlugPage({ params }) {
