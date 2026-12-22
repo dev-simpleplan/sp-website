@@ -1,4 +1,4 @@
-import { PUBLIC_API_CACHE } from "../../_shared/lib/cache-headers";
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
 
 // app/api/blog-posts/route.js
 // Proxies the full "All Blogs" listing used by the /blogs page's grid +

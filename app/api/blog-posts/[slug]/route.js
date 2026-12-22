@@ -1,4 +1,4 @@
-import { PUBLIC_API_CACHE } from "../../../_shared/lib/cache-headers";
+import { PUBLIC_API_CACHE } from "../../../lib/cache-headers";
 
 // app/api/blog-posts/[slug]/route.js
 // Proxies a single blog post by slug for the /blogs/[slug] inner page —

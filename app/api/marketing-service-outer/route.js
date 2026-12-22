@@ -1,4 +1,4 @@
-import { PUBLIC_API_CACHE } from "../../_shared/lib/cache-headers";
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
 
 // app/api/marketing-service-outer/route.js
 // Proxies the Marketing service-outer page's data — same pattern as

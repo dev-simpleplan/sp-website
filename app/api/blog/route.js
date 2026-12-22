@@ -1,4 +1,4 @@
-import { PUBLIC_API_CACHE } from "../../_shared/lib/cache-headers";
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
 
 // app/api/blog/route.js
 // Proxies the "blog" single-type — its featured_blogs and our_newsletter

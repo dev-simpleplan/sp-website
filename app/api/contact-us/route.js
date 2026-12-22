@@ -1,4 +1,4 @@
-import { PUBLIC_API_CACHE } from "../../_shared/lib/cache-headers";
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
 
 // app/api/contact-us/route.js
 // Proxies the Contact Us page's content — same pattern as the other page
